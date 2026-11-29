@@ -622,27 +622,99 @@ const categories = {
   ]
 };
 const allData = Object.values(categories).flat();
-let currentQueue = [], currentCard = null;
+let meaningQueue = [], synonymsQueue = [], currentMeaning = null, currentSynonyms = null;
+
+// Related words (Word Family / synonym-like terms) for the supplied AWL lists.
+const relatedWords = {
+  interaction: "interact • interacted • interacting • interactions • interactive • interactively • interacts",
+  justification: "justify • justifiable • justifiably • justifications • justified • justifies • justifying • unjustified",
+  layer: "layered • layering • layers",
+  link: "linkage • linkages • linked • linking • links",
+  location: "locate • located • locating • locations • relocate • relocated • relocates • relocating • relocation",
+  maximum: "max • maximise • maximised • maximises • maximising • maximisation",
+  minorities: "minor • minority • minors",
+  negative: "negate • negated • negates • negating • negatively • negatives",
+  outcomes: "outcome",
+  partnership: "partner • partners • partnerships",
+  philosophy: "philosopher • philosophers • philosophical • philosophically • philosophies • philosophise • philosophised • philosophises • philosophising",
+  physical: "physically",
+  proportion: "proportional • proportionally • proportionate • proportionately • proportions • disproportion • disproportionate • disproportionately",
+  published: "publish • publisher • publishers • publishes • publishing • unpublished",
+  reaction: "react • reacted • reacts • reacting • reactionaries • reactionary • reactions • reactive • reactivate • reactivation • reactor • reactors",
+  registered: "register • registering • registers • registration • deregister • deregistered • deregistering • deregisters • deregistration",
+  reliance: "rely • reliability • reliable • reliably • reliant • relied • relies • relying • unreliable",
+  removed: "remove • removable • removal • removals • removes • removing",
+  scheme: "schematic • schematically • schemed • schemes • scheming",
+  sequence: "sequenced • sequences • sequencing • sequential • sequentially",
+  sex: "sexes • sexism • sexual • sexuality • sexually",
+  shift: "shifted • shifting • shifts",
+  specified: "specify • specifiable • specifies • specifying • unspecified",
+  sufficient: "sufficiency • insufficient • insufficiently • sufficiently",
+  task: "tasks",
+  technical: "technically",
+  techniques: "technique",
+  technology: "technological • technologically",
+  validity: "valid • invalidate • invalidity • validate • validated • validating • validation • validly",
+  volume: "volumes",
+  debate: "debatable • debated • debates • debating",
+  dimensions: "dimension • dimensional • multidimensional",
+  domestic: "domestically • domesticate • domesticated • domesticating • domestics",
+  emerged: "emerge • emergence • emergent • emerges • emerging",
+  error: "erroneous • erroneously • errors",
+  ethnic: "ethnicity",
+  goals: "goal",
+  granted: "grant • granting • grants",
+  hypothesis: "hypotheses • hypothesise • hypothesised • hypothesises • hypothesising • hypothetical • hypothetically",
+  implementation: "implement • implemented • implementing • implements",
+  implications: "implicate • implicated • implicates • implicating • implication",
+  imposed: "impose • imposes • imposing • imposition",
+  integration: "integrate • integrated • integrates • integrating",
+  prior: "—",
+  professional: "professionally • professionals • professionalism",
+  project: "projected • projecting • projection • projections • projects",
+  promote: "promoted • promoter • promoters • promotes • promoting • promotion • promotions",
+  regime: "regimes",
+  resolution: "resolve • resolved • resolves • resolving • unresolved",
+  retained: "retain • retaining • retainer • retainers • retains • retention • retentive",
+  series: "—",
+  statistics: "statistic • statistician • statisticians • statistical • statistically",
+  status: "—",
+  stress: "stressed • stresses • stressful • stressing • unstressed",
+  subsequent: "subsequently",
+  sum: "summation • summed • summing • sums",
+  summary: "summaries • summarise • summarised • summarises • summarising • summarisation • summarisations",
+  undertaken: "undertake • undertakes • undertaking • undertook",
+  licence: "licences • license • licensed • licensing • licenses • unlicensed",
+  logic: "illogical • illogically • logical • logically • logician • logicians",
+  marginal: "margin • marginally • margins",
+  medical: "medically",
+  mental: "mentality • mentally",
+  modified: "modify • modification • modifications • modifies • modifying • unmodified",
+  monitoring: "monitor • monitored • monitors • unmonitored",
+  network: "networked • networking • networks",
+  notion: "notions",
+  objective: "objectively • objectivity",
+  orientation: "orient • orientate • orientated • orientates • orientating • oriented • orienting • orients • reorient • reorientation",
+  perspective: "perspectives",
+  precise: "imprecise • precisely • precision",
+  prime: "primacy",
+  psychology: "psychological • psychologically • psychologist • psychologists"
+};
+
+function shuffled(list) { return [...list].sort(() => Math.random() - 0.5); }
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById('count-awl11').innerText = categories.awl11.length + ' คำ';
-  document.getElementById('count-awl12').innerText = categories.awl12.length + ' คำ';
-  document.getElementById('count-awl13').innerText = categories.awl13.length + ' คำ';
-  document.getElementById('count-awl14').innerText = categories.awl14.length + ' คำ';
-  document.getElementById('count-awl15').innerText = categories.awl15.length + ' คำ';
-  document.getElementById('count-awl16').innerText = categories.awl16.length + ' คำ';
-  document.getElementById('count-awl17').innerText = categories.awl17.length + ' คำ';
-  document.getElementById('count-awl18').innerText = categories.awl18.length + ' คำ';
-  document.getElementById('count-awl19').innerText = categories.awl19.length + ' คำ';
-  document.getElementById('count-awl20').innerText = categories.awl20.length + ' คำ';
+  Object.keys(categories).forEach(k => document.getElementById('count-' + k).innerText = categories[k].length + ' คำ');
   document.getElementById('count-all').innerText = allData.length + ' คำ';
 });
 function startCategory(catKey) {
-  currentQueue = [...(catKey === 'all' ? allData : categories[catKey])];
-  currentQueue.sort(() => Math.random() - 0.5);
+  const data = (catKey === 'all' ? allData : categories[catKey]).map(w => ({...w}));
+  meaningQueue = shuffled(data);
+  synonymsQueue = shuffled(data);
   document.getElementById('selection-screen').style.display = 'none';
   document.getElementById('completion-screen').style.display = 'none';
   document.getElementById('flashcard-app').style.display = 'block';
-  document.getElementById('subtitle').style.display = 'none'; nextCard();
+  document.getElementById('subtitle').style.display = 'none';
+  nextCard('meaning'); nextCard('synonyms'); updateStats();
 }
 function goHome() {
   document.getElementById('flashcard-app').style.display = 'none';
@@ -650,20 +722,40 @@ function goHome() {
   document.getElementById('selection-screen').style.display = 'flex';
   document.getElementById('subtitle').style.display = 'block';
 }
-function nextCard() {
-  if (!currentQueue.length) { document.getElementById('flashcard-app').style.display = 'none'; document.getElementById('completion-screen').style.display = 'block'; return; }
-  document.getElementById('stats').innerText = 'คำที่เหลือต้องเคลียร์: ' + currentQueue.length + ' คำ';
-  currentCard = currentQueue[0];
-  document.getElementById('card-front').style.display = 'flex'; document.getElementById('card-back').style.display = 'none';
-  document.getElementById('front-word').innerText = currentCard.en; document.getElementById('back-word').innerText = currentCard.th;
+function nextCard(mode) {
+  const queue = mode === 'meaning' ? meaningQueue : synonymsQueue;
+  if (!queue.length) {
+    const panel = document.querySelector(mode === 'meaning' ? '.meaning-panel' : '.synonyms-panel');
+    panel.innerHTML = '<h2>' + (mode === 'meaning' ? 'Meaning Mode' : 'Synonyms Mode') + '</h2><div class="completion-screen"><h3>🎉 เคลียร์ครบแล้ว!</h3><button class="btn-restart" onclick="restartMode(\'' + mode + '\')">เริ่มทบทวนใหม่</button></div>';
+    updateStats(); return;
+  }
+  const card = queue[0];
+  if (mode === 'meaning') currentMeaning = card; else currentSynonyms = card;
+  document.getElementById(mode + '-front').style.display = 'flex';
+  document.getElementById(mode + '-back').style.display = 'none';
+  document.getElementById(mode + '-word').innerText = card.en;
+  document.getElementById(mode + '-answer').innerText = mode === 'meaning' ? card.th : (relatedWords[card.en.toLowerCase()] || 'ยังไม่มีรายการคำใน Word Family สำหรับคำนี้');
+  updateStats();
 }
-function toggleFlip() {
-  const front = document.getElementById('card-front'), back = document.getElementById('card-back');
+function restartMode(mode) {
+  const data = allData;
+  if (mode === 'meaning') meaningQueue = shuffled(data); else synonymsQueue = shuffled(data);
+  const panel = document.querySelector(mode === 'meaning' ? '.meaning-panel' : '.synonyms-panel');
+  location.reload(); // รีเซ็ตหน้าทบทวนกลับมาเลือกหมวดใหม่อย่างปลอดภัย
+}
+function updateStats() {
+  document.getElementById('meaning-stats').innerText = 'คำที่เหลือ: ' + meaningQueue.length;
+  document.getElementById('synonyms-stats').innerText = 'คำที่เหลือ: ' + synonymsQueue.length;
+  document.getElementById('overall-stats').innerText = 'Meaning: ' + meaningQueue.length + ' | Synonyms: ' + synonymsQueue.length;
+}
+function toggleFlip(mode) {
+  const front = document.getElementById(mode + '-front'), back = document.getElementById(mode + '-back');
   if (front.style.display === 'none') { front.style.display = 'flex'; back.style.display = 'none'; }
   else { front.style.display = 'none'; back.style.display = 'flex'; }
 }
-function answerCard(isCorrect) {
-  const answered = currentQueue.shift();
-  if (!isCorrect) currentQueue.splice(Math.floor(Math.random() * (currentQueue.length + 1)), 0, answered);
-  nextCard();
+function answerCard(mode, isCorrect) {
+  const queue = mode === 'meaning' ? meaningQueue : synonymsQueue;
+  const answered = queue.shift();
+  if (!isCorrect) queue.splice(Math.floor(Math.random() * (queue.length + 1)), 0, answered);
+  nextCard(mode); updateStats();
 }
