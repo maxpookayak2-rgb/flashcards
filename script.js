@@ -622,7 +622,7 @@ const categories = {
   ]
 };
 const allData = Object.values(categories).flat();
-let meaningQueue = [], synonymsQueue = [], currentMeaning = null, currentSynonyms = null;
+let meaningQueue = [], synonymsQueue = [], currentMeaning = null, currentSynonyms = null, selectedData = [];
 
 // Related words (Word Family / synonym-like terms) for the supplied AWL lists.
 const relatedWords = {
@@ -708,6 +708,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 function startCategory(catKey) {
   const data = (catKey === 'all' ? allData : categories[catKey]).map(w => ({...w}));
+  selectedData = data;
   meaningQueue = shuffled(data);
   synonymsQueue = shuffled(data);
   document.getElementById('selection-screen').style.display = 'none';
@@ -737,12 +738,7 @@ function nextCard(mode) {
   document.getElementById(mode + '-answer').innerText = mode === 'meaning' ? card.th : (relatedWords[card.en.toLowerCase()] || 'ยังไม่มีรายการคำใน Word Family สำหรับคำนี้');
   updateStats();
 }
-function restartMode(mode) {
-  const data = allData;
-  if (mode === 'meaning') meaningQueue = shuffled(data); else synonymsQueue = shuffled(data);
-  const panel = document.querySelector(mode === 'meaning' ? '.meaning-panel' : '.synonyms-panel');
-  location.reload(); // รีเซ็ตหน้าทบทวนกลับมาเลือกหมวดใหม่อย่างปลอดภัย
-}
+function restartMode(mode) {\n  if (mode === 'meaning') meaningQueue = shuffled(selectedData); else synonymsQueue = shuffled(selectedData);\n  nextCard(mode); updateStats();\n}
 function updateStats() {
   document.getElementById('meaning-stats').innerText = 'คำที่เหลือ: ' + meaningQueue.length;
   document.getElementById('synonyms-stats').innerText = 'คำที่เหลือ: ' + synonymsQueue.length;
