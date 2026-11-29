@@ -1,486 +1,669 @@
-// ฐานข้อมูลคำศัพท์แยกตามหมวดหมู่
+// AWL 11–20 vocabulary dataset
 const categories = {
-    unit3: [
-        { en: "Transport", th: "ยานพาหนะ / การขนส่ง" },
-        { en: "Transportation", th: "การคมนาคม" },
-        { en: "Terminal", th: "สถานี (รถไฟ) / อาคารโดยสาร (สนามบิน)" },
-        { en: "Departure", th: "ขาออก" },
-        { en: "Arrival", th: "ขาเข้า" },
-        { en: "Depart", th: "ออก" },
-        { en: "Arrive", th: "มาถึง" },
-        { en: "Platform", th: "ชานชาลา" },
-        { en: "Carriage", th: "ตู้รถไฟ" },
-        { en: "Surrounded", th: "ล้อมรอบ" },
-        { en: "Locals", th: "คนท้องถิ่น" },
-        { en: "Souvenirs, Token", th: "ของฝาก / เหรียญ" },
-        { en: "Rear", th: "ข้างใน" },
-        { en: "Reps, Representative", th: "ตัวแทน" },
-        { en: "Represent", th: "แทน" },
-        { en: "Flight", th: "เที่ยวบิน" },
-        { en: "Harbour, Port, Quay", th: "ท่าเรือ" },
-        { en: "Cruise", th: "การท่องเที่ยวสำราญ" },
-        { en: "Coach", th: "รถบัส 2 ชั้น" },
-        { en: "Nervous, Worried, Anxious", th: "กังวล" },
-        { en: "Take off", th: "เครื่องบินขึ้น" },
-        { en: "Land", th: "เครื่องบินลง" },
-        { en: "Get off", th: "ลงจากรถ" },
-        { en: "Get on, Get in", th: "ขึ้นรถ / เข้าไปในรถ" },
-        { en: "Hustle and Bustle", th: "ยุ่ง / วุ่นวาย" },
-        { en: "Pick and Choose", th: "เลือกสรร" },
-        { en: "Scrimp and Save", th: "ประหยัด" },
-        { en: "Safe and Sound", th: "ปลอดภัย" },
-        { en: "Now and Again", th: "เวลาใดเวลาหนึ่ง / บางครั้ง" },
-        { en: "Chaos, Confusion, Riot", th: "ความสับสน / ความวุ่นวาย" },
-        { en: "From now on", th: "ต่อจากนี้" },
-        { en: "Destiny", th: "พรหมลิขิต" },
-        { en: "Relieved", th: "โล่งอก" },
-        { en: "Afford", th: "จ่าย" },
-        { en: "Find", th: "ค้นพบ" },
-        { en: "Found", th: "ก่อตั้ง" },
-        { en: "Duty-free shop", th: "ร้านค้าปลอดภาษี" },
-        { en: "Exhausted", th: "เหนื่อย" }
-    ],
-    unit4: [
-        { en: "Education", th: "การศึกษา" },
-        { en: "Educate", th: "ศึกษา" },
-        { en: "Educational", th: "เกี่ยวกับการศึกษา" },
-        { en: "Educator", th: "ครู / นักการศึกษา" },
-        { en: "Dean", th: "คณบดี" },
-        { en: "Head Teacher", th: "ครูใหญ่" },
-        { en: "Head Master", th: "หัวหน้า" },
-        { en: "Director, Principle", th: "ผอ." },
-        { en: "Janitor", th: "ภารโรง" },
-        { en: "Nursery", th: "ก่อนอนุบาล" },
-        { en: "Kindergarten", th: "อนุบาล" },
-        { en: "Primary", th: "ประถม" },
-        { en: "Secondary", th: "มัธยม" },
-        { en: "High School", th: "มัธยมปลาย" },
-        { en: "University", th: "มหาวิทยาลัย" },
-        { en: "Vocational", th: "อาชีวะ" },
-        { en: "Retake Exam", th: "สอบซ่อม" },
-        { en: "Homework, Assignment", th: "งาน" },
-        { en: "Enrol", th: "สมัคร / ลงทะเบียน" },
-        { en: "Enrollment", th: "การสมัคร / การเข้าร่วม" },
-        { en: "Mark, Point", th: "คะแนน" },
-        { en: "Degree", th: "ปริมาณ" },
-        { en: "Quantity", th: "ปริมาณ" },
-        { en: "Quality", th: "คุณภาพ" },
-        { en: "Qualification", th: "คุณสมบัติ" },
-        { en: "Qualify", th: "ทดสอบ" },
-        { en: "Disqualify", th: "ไม่ผ่านการทดสอบ" },
-        { en: "Tutor", th: "อาจารย์พิเศษ" },
-        { en: "Lecture", th: "การสอนแบบบรรยาย" },
-        { en: "Seminar", th: "การสอนแบบสัมมนา" },
-        { en: "Curriculum", th: "หลักสูตรระยะยาว" },
-        { en: "Course", th: "หลักสูตรระยะสั้น" },
-        { en: "Pupil", th: "นักเรียน / ประถม / มัธยมต้น" },
-        { en: "Student", th: "นักเรียน" },
-        { en: "Graduated", th: "จบการศึกษา" },
-        { en: "Dropped out", th: "ลาออก" },
-        { en: "Hand", th: "ส่ง" },
-        { en: "Deserve", th: "สมควร" },
-        { en: "Serve", th: "บริการ" },
-        { en: "Reserve", th: "จอง" },
-        { en: "Conserve", th: "อนุรักษ์" },
-        { en: "Preserve", th: "การถนอมอาหาร" },
-        { en: "Hand out", th: "แจกจ่าย" },
-        { en: "Compulsory", th: "บังคับ" },
-        { en: "Live and learn", th: "เรียนรู้จากประสบการณ์" },
-        { en: "Learn one's lesson", th: "ได้รับบทเรียน" },
-        { en: "Learn sth by heart", th: "ท่องจำจนขึ้นใจ" },
-        { en: "Read sb like a book", th: "รู้จักผู้อื่นอย่างถ่องแท้" },
-        { en: "Poem", th: "กลอน / บทกวี" },
-        { en: "Exceptional", th: "ผิดปกติ / พิเศษ" },
-        { en: "Exceptions", th: "การยกเว้น" },
-        { en: "Penalty", th: "ลงโทษ" },
-        { en: "Photography", th: "การถ่ายภาพ" },
-        { en: "Field trips", th: "ทัศนศึกษา" },
-        { en: "Exhibitions", th: "การจัดนิทรรศการ" },
-        { en: "Rehearsal", th: "การซ้อม" },
-        { en: "Remind", th: "เตือน" },
-        { en: "Catch up", th: "ติดตาม" },
-        { en: "Increase, Raise, Rise, Soar, Surge, Skyrocket, Boost, Escalate, Intensify, Augment, Snowball", th: "เพิ่ม" },
-        { en: "Decrease, Reduce, Lower, Decline, Discount, Lessen, Shrinkage, Plummet", th: "ลด" }
-    ],
-    unit5: [
-        { en: "Weird, Queer, Odd, Strange, Abnormal, Unusual, Whimsical, Extraordinary", th: "ประหลาด" },
-        { en: "Wonderful", th: "มหัศจรรย์" },
-        { en: "Mythical", th: "เกี่ยวกับตำนาน" },
-        { en: "Myth, Legend, Saga, Fable", th: "ตำนาน" },
-        { en: "Creatures", th: "สิ่งมีชีวิต" },
-        { en: "Countless, Numberless, Numerous", th: "มากมาย" },
-        { en: "Involve", th: "เกี่ยวข้อง" },
-        { en: "Slaying, Killing", th: "ฆ่า" },
-        { en: "Symbol, Sign, Logo, Image, Emblem", th: "สัญลักษณ์" },
-        { en: "Symbolic", th: "เกี่ยวกับสัญลักษณ์" },
-        { en: "Symbolically", th: "ซึ่งเกี่ยวกับสัญลักษณ์" },
-        { en: "Symbolize", th: "ทำให้เป็นสัญลักษณ์" },
-        { en: "Conjuration, Black magic", th: "มนต์ดำ" },
-        { en: "Superstition", th: "ไสยศาสตร์" },
-        { en: "Evil", th: "ชั่วร้าย" },
-        { en: "Magic", th: "เวทมนตร์" },
-        { en: "Guard, Protect, Prevent, Defend, Secure, Safeguard", th: "ป้องกัน" },
-        { en: "Treasure", th: "สมบัติ" },
-        { en: "Spiky", th: "แหลมคม" },
-        { en: "Mysterious", th: "ลึกลับ" },
-        { en: "Riddle, Quest, Puzzle, Enigma", th: "ปริศนา" },
-        { en: "Attractive", th: "น่าดึงดูด" },
-        { en: "Haunting, Unforgettable", th: "หลอน" },
-        { en: "Lure, Tempt, Allure, Entice", th: "หลอก" },
-        { en: "Seduce", th: "หลอกไปฆ่า" },
-        { en: "Rape", th: "ข่มขืน" },
-        { en: "Sailors", th: "กะลาสี" },
-        { en: "Steer, Guide", th: "บังคับ / สั่งการ" },
-        { en: "Magical", th: "เวทมนตร์" },
-        { en: "Horses", th: "ม้าตัวผู้" },
-        { en: "Mare", th: "ม้าตัวเมีย" },
-        { en: "Pony", th: "ลูกม้า" },
-        { en: "Ox", th: "วัวตัวผู้" },
-        { en: "Cow", th: "วัวตัวเมีย" },
-        { en: "Dog", th: "สุนัขตัวผู้" },
-        { en: "Bitch", th: "สุนัขตัวเมีย" },
-        { en: "Legendary", th: "เกี่ยวกับตำนาน" },
-        { en: "Legendize", th: "ทำให้เป็นตำนาน" },
-        { en: "Wild", th: "ป่าเถื่อน" },
-        { en: "Fierce", th: "ดุร้าย" },
-        { en: "Glossy, Shiny", th: "เป็นประกาย" },
-        { en: "Coats", th: "ขน" },
-        { en: "Horn", th: "เขา" },
-        { en: "Projecting from, Sticking out", th: "งอก / ยื่นออก" },
-        { en: "Foreheads", th: "หน้าผาก" },
-        { en: "Immune", th: "มีภูมิคุ้มกัน" },
-        { en: "Immunity", th: "ภูมิคุ้มกัน / เครื่องราง" },
-        { en: "Immunize, Vaccinate", th: "ทำให้มีภูมิคุ้มกัน" },
-        { en: "Immunology", th: "ภูมิคุ้มกันวิทยา" },
-        { en: "Immunodeficiency", th: "ภูมิคุ้มกันบกพร่อง" },
-        { en: "Inject", th: "ฉีด" },
-        { en: "Infect", th: "ติดเชื้อ" },
-        { en: "Rabies", th: "พิษสุนัขบ้า" },
-        { en: "Boa", th: "งูรัด" },
-        { en: "Feared", th: "ถูกกลัว" },
-        { en: "Hated", th: "ถูกเกลียด" },
-        { en: "Fondness", th: "ความชื่นชอบ" },
-        { en: "Folklore", th: "นิทานพื้นบ้าน" },
-        { en: "Courage, Bravery", th: "ความกล้าหาญ" },
-        { en: "Vast, Huge", th: "ใหญ่" },
-        { en: "Races", th: "สายพันธุ์" },
-        { en: "Violent, Brutal", th: "รุนแรง" },
-        { en: "Gentle, Polite, Humble", th: "สุภาพ" },
-        { en: "Intellectual", th: "มีสติปัญญา" },
-        { en: "Wise", th: "ฉลาด" },
-        { en: "Diplomatic", th: "มีการศึกษา" },
-        { en: "Diplomat", th: "นักการทูต" },
-        { en: "Inhale", th: "หายใจเข้า" },
-        { en: "Exhale", th: "หายใจออก" },
-        { en: "Inhaler", th: "ยาดม" },
-        { en: "Abandon, Desert, Leave, Abdicate, Renounce, Relinquish", th: "ละทิ้ง" },
-        { en: "Immortal", th: "อมตะ" },
-        { en: "Rattle Snake", th: "งูหางกระดิ่ง" },
-        { en: "Snake", th: "คดหรืองู / งู" },
-        { en: "Floorboards", th: "กระดานไม้" },
-        { en: "Fight to the death", th: "ต่อสู้จนตาย" },
-        { en: "Live in fear of", th: "อยู่ท่ามกลางความกลัว" },
-        { en: "Scared to death of", th: "โคตรกลัว" },
-        { en: "Frighten the life out of", th: "ทำให้ตกใจกลัว" },
-        { en: "Head Villager", th: "ผู้นำหมู่บ้าน" },
-        { en: "Trembled", th: "สั่น" },
-        { en: "Gasped", th: "หอบ / สูดลมหายใจ" },
-        { en: "Onomatopoeia", th: "คำเลียนเสียง" },
-        { en: "Mumble", th: "บ่นพึมพำ" },
-        { en: "Cold Blood", th: "เลือดเย็น" },
-        { en: "Bloody", th: "ซึ่งเลือดอาบ / นองเลือด" },
-        { en: "Bleed", th: "เลือดออก" },
-        { en: "Shaking like a leaf", th: "สั่นเหมือนใบไม้" },
-        { en: "Raised", th: "ยกขึ้น" },
-        { en: "Rose", th: "เพิ่มขึ้น" },
-        { en: "Lay", th: "นอน" },
-        { en: "Laid", th: "วางไว้" },
-        { en: "Ghost, Demon, Devil, Phantom, Shadow, Vision, Banshee, Spook", th: "ผี" },
-        { en: "Monster, Beast, Behemoth, Villain, Barbarian, Titan, Werewolf", th: "สัตว์ประหลาด" },
-        { en: "Witch, Conjurer, Necromancer, Sorcerer", th: "แม่มด" },
-        { en: "Recognize, Notice, Perceive, Distinguish, Pinpoint, Diagnose", th: "รับรู้" },
-        { en: "Celebrate, Signalize, Solemnize, Ritualize, Jubilate", th: "ฉลอง" },
-        { en: "Celebration, Ceremony, Festival, Jubilee, Spree, Remembrance", th: "การฉลอง" },
-        { en: "Education", th: "การศึกษา" }
-    ],
-    sheet: [
-        { en: "Locomotion", th: "การเคลื่อนที่" },
-        { en: "Propulsion", th: "แรงขับเคลื่อน" },
-        { en: "Suspension", th: "การระงับ / การกระเทือน" },
-        { en: "Carriageway", th: "ช่องทางเดินรถ" },
-        { en: "Aerodynamics", th: "การเคลื่อนที่ในอากาศ" },
-        { en: "Capacity", th: "ความจุ" },
-        { en: "Transit", th: "การเปลี่ยน" },
-        { en: "Freight", th: "ค่าขนส่งสินค้า" },
-        { en: "Vessel", th: "เรือเดินสมุทร / เรือขนส่ง" },
-        { en: "Monorail", th: "รถไฟรางเดี่ยว" },
-        { en: "Amphibious", th: "สะเทินน้ำสะเทินบก" },
-        { en: "Hybrid", th: "ผสมผสาน" },
-        { en: "Locomotive", th: "หัวรถจักร / รถไฟ" },
-        { en: "Populate", th: "ขนคนเข้า" },
-        { en: "Suspend", th: "ระงับ" },
-        { en: "Ignite", th: "จุดไฟ" },
-        { en: "Ignition", th: "การจุด" },
-        { en: "Militarize", th: "จัดกำลังพล" },
-        { en: "Reigning", th: "ครอบคลุม" },
-        { en: "Mechanical", th: "กลไก" },
-        { en: "Aviation", th: "การบิน" },
-        { en: "Automotive", th: "ยานยนต์" },
-        { en: "Engineering", th: "วิศวกรรม" },
-        { en: "Crucial", th: "สำคัญ" },
-        { en: "Resistance", th: "แรงต้าน" },
-        { en: "Improving", th: "พัฒนา" },
-        { en: "Efficiency", th: "ประสิทธิภาพ" },
-        { en: "Speed, Velocity", th: "ความเร็ว" },
-        { en: "Combine", th: "รวม" },
-        { en: "Combustion", th: "การเผาไหม้" },
-        { en: "Public transport", th: "การขนส่งสาธารณะ" },
-        { en: "Peak hour", th: "ชั่วโมงเร่งด่วน" },
-        { en: "Demand", th: "ความต้องการ" },
-        { en: "Rail-based", th: "ระบบขนส่งทางราง" },
-        { en: "Evolve", th: "วิวัฒนาการ" },
-        { en: "Road transport", th: "การขนส่งทางถนน" },
-        { en: "Infrastructure", th: "โครงสร้างพื้นฐาน" },
-        { en: "Excluding", th: "นอกเหนือ" },
-        { en: "Including", th: "รวมเข้า" },
-        { en: "Specialized", th: "พิเศษ" },
-        { en: "Military", th: "ทหาร" },
-        { en: "Principles", th: "หลักการ" },
-        { en: "Principal", th: "ผู้อำนวยการ" },
-        { en: "Ensure", th: "ทำให้มั่นใจ" },
-        { en: "Stability", th: "ความมั่นคง" },
-        { en: "Boarding pass", th: "บัตรเครื่องบิน" },
-        { en: "Aisle seat", th: "ที่นั่งติดทางเดิน" },
-        { en: "Window seat", th: "ที่นั่งติดหน้าต่าง" },
-        { en: "Direct flight", th: "การบินตรง" },
-        { en: "Connecting flight", th: "การบินต่อเครื่อง" },
-        { en: "Departure time", th: "เวลาที่เครื่องบินจะออก" },
-        { en: "Boarding time", th: "เวลาเริ่มขึ้นเครื่อง" },
-        { en: "Domestic", th: "ภายในประเทศ" },
-        { en: "International", th: "ต่างประเทศ" },
-        { en: "Identification card", th: "บัตรประชาชน" },
-        { en: "Kindergarten", th: "อนุบาล" },
-        { en: "Primary school", th: "ประถม" },
-        { en: "Secondary school", th: "มัธยม" },
-        { en: "Boarding school", th: "โรงเรียนประจำ" },
-        { en: "Vocational school", th: "อาชีวศึกษา" },
-        { en: "Grammar school", th: "โรงเรียนบริหาร" },
-        { en: "Comprehensive school", th: "โรงเรียนรวม" },
-        { en: "University", th: "มหาวิทยาลัย" },
-        { en: "Auditorium", th: "หอประชุม" },
-        { en: "Laboratory", th: "ห้องทดลอง" },
-        { en: "Library", th: "ห้องสมุด" },
-        { en: "Cafeteria", th: "โรงอาหาร" },
-        { en: "Focuses on", th: "ใส่ใจ" },
-        { en: "Structure", th: "โครงสร้าง" },
-        { en: "Sociology", th: "สังคมวิทยา" },
-        { en: "Geography", th: "ภูมิศาสตร์" },
-        { en: "Discipline", th: "ระเบียบวินัย" },
-        { en: "Philosophy", th: "ปรัชญา" },
-        { en: "Philosopher", th: "นักปรัชญา" },
-        { en: "Astronomy", th: "ดาราศาสตร์" },
-        { en: "Examines, Detect, Investigate, Diagnose, Probe into", th: "การตรวจสอบ" },
-        { en: "Civilizations", th: "อารยธรรม" },
-        { en: "The philosophy of Sufficiency Economy", th: "ปรัชญาเศรษฐกิจพอเพียง" },
-        { en: "Linguistics", th: "ภาษาศาสตร์" },
-        { en: "Lingual", th: "เกี่ยวกับภาษา" },
-        { en: "Language", th: "ภาษา" },
-        { en: "Ecology", th: "นิเวศวิทยา" },
-        { en: "Archaeology", th: "โบราณคดี" },
-        { en: "Field", th: "สาขา" },
-        { en: "Astro", th: "ดาว" },
-        { en: "Astrology", th: "โหราศาสตร์" },
-        { en: "Astronomer", th: "นักดาราศาสตร์" },
-        { en: "Astrologer", th: "นักโหราศาสตร์" },
-        { en: "Astronavigation", th: "การเดินทางในอวกาศ" },
-        { en: "Diagnose", th: "วินิจฉัย" },
-        { en: "Archaeologist", th: "นักโบราณคดี" },
-        { en: "Interviewer", th: "ผู้สัมภาษณ์" },
-        { en: "Heritage", th: "มรดก" },
-        { en: "Recipe", th: "สูตรอาหาร" },
-        { en: "Souvenirs", th: "ของฝาก" },
-        { en: "Region", th: "ภูมิภาค" },
-        { en: "Custom", th: "ธรรมเนียม" },
-        { en: "Festival", th: "เทศกาล" },
-        { en: "Perseverance", th: "ความอดทน" },
-        { en: "Contribution", th: "การให้" },
-        { en: "Dedicated, Devote", th: "อุทิศ" },
-        { en: "Philanthropy", th: "มูลนิธิ" },
-        { en: "Speech", th: "สุนทรพจน์" },
-        { en: "Achievements", th: "ความสำเร็จ" },
-        { en: "Mission", th: "ภารกิจ" },
-        { en: "Confidently", th: "อย่างมั่นใจ" },
-        { en: "Each of", th: "แต่ละ" },
-        { en: "Recognition", th: "การรับรู้" },
-        { en: "Blend", th: "ผสมผสาน" },
-        { en: "Tradition", th: "ประเพณี" },
-        { en: "Modernity", th: "ความทันสมัย" },
-        { en: "Theory", th: "ทฤษฎี" },
-        { en: "Proposed", th: "เสนอ" },
-        { en: "Proposal", th: "ข้อเสนอ / ข้อเสนอแนะ" },
-        { en: "Solution", th: "วิธีแก้" },
-        { en: "Versatility", th: "ความสามารถที่หลากหลาย" },
-        { en: "Retirement", th: "การเกษียณ" },
-        { en: "Pension", th: "เงินบำนาญ" },
-        { en: "Release", th: "ปล่อย" },
-        { en: "According", th: "ตาม" },
-        { en: "Recent", th: "ล่าสุด" },
-        { en: "Announcement", th: "การประกาศ" },
-        { en: "Conflict", th: "ปัญหา / ประเด็นแย้ง" },
-        { en: "Collaborate", th: "ร่วมมือ" },
-        { en: "Instead", th: "แทนที่" },
-        { en: "Implement", th: "ดำเนินการ" },
-        { en: "National parks", th: "อุทยานแห่งชาติ" },
-        { en: "Monsoon", th: "มรสุม" },
-        { en: "Flood-prone area", th: "พื้นที่เสี่ยงต่อการเกิดน้ำท่วม" },
-        { en: "Mangrove", th: "ป่าชายเลน" },
-        { en: "Restoration", th: "การฟื้นฟู" },
-        { en: "Ecotourism", th: "การท่องเที่ยวเชิงนิเวศ" },
-        { en: "Initiative", th: "ความคิดริเริ่ม" },
-        { en: "Preservation", th: "การอนุรักษ์" },
-        { en: "Effort", th: "ความพยายาม" },
-        { en: "Decade", th: "ทศวรรษ" },
-        { en: "Contribute, Give", th: "ให้" },
-        { en: "Distribute, Donate", th: "แจกจ่าย" },
-        { en: "Subscribers", th: "ผู้ติดตาม" },
-        { en: "Subscribe", th: "สมัคร" },
-        { en: "Subscription", th: "การลงทะเบียน" },
-        { en: "Prescribe", th: "จ่ายยา" },
-        { en: "Prescription", th: "การสั่งยา" },
-        { en: "Inscribe", th: "จารึก" },
-        { en: "Inscription", th: "การจารึก" },
-        { en: "Describe", th: "อธิบาย" },
-        { en: "Description", th: "การบรรยาย" },
-        { en: "Documentary", th: "สารคดี" },
-        { en: "Coastal", th: "ชายฝั่ง" },
-        { en: "Argument", th: "ข้อโต้แย้ง" },
-        { en: "Congestion", th: "ความแออัด" },
-        { en: "Distant", th: "ไกล" },
-        { en: "Candidate", th: "ผู้สมัคร" },
-        { en: "Qualification", th: "คุณสมบัติ" },
-        { en: "Requirements", th: "ความต้องการ / ข้อกำหนด" },
-        { en: "Protagonist", th: "ตัวเอก" },
-        { en: "Antagonist", th: "ตัวร้าย" },
-        { en: "Moral", th: "ศีลธรรม" },
-        { en: "Diverge", th: "แยก / เบี่ยงทาง" },
-        { en: "Outdated", th: "ล้าสมัย" },
-        { en: "Negotiation", th: "การเจรจา" },
-        { en: "Abruptly", th: "ทันที" }
-    ],
-    phrasalOff: [
-        { en: "Drop off", th: "ไปส่ง" },
-        { en: "Wave off", th: "ร่ำลา" },
-        { en: "Take off", th: "ขึ้นเครื่อง" },
-        { en: "Stop off", th: "แวะพัก" },
-        { en: "Rip off, Cheat", th: "โกง" },
-        { en: "Set off", th: "เริ่มต้น / ออกเดินทาง" }
-    ],
-    phrasalDown: [
-        { en: "Take down", th: "จดบันทึก" },
-        { en: "Let down", th: "ทำให้ผิดหวัง" },
-        { en: "Settle down", th: "ตั้งหลัก" },
-        { en: "Break down", th: "พัง" },
-        { en: "Go down", th: "ลดลง" },
-        { en: "Come down with", th: "ไม่สบาย" }
-    ],
-    phrasalOver: [
-        { en: "Pull over", th: "จอด" },
-        { en: "Come over", th: "เยี่ยมถึง" },
-        { en: "Get over", th: "หายป่วย" },
-        { en: "Take over", th: "ครอบครอง" },
-        { en: "Hand over", th: "ส่งผ่าน" },
-        { en: "Run over", th: "ชน" },
-        { en: "Go over", th: "ทบทวน" }
-    ]
+  "awl11": [
+    {
+      "en": "interaction",
+      "th": "การปฏิสัมพันธ์"
+    },
+    {
+      "en": "justification",
+      "th": "เหตุผลสนับสนุน"
+    },
+    {
+      "en": "layer",
+      "th": "ชั้น"
+    },
+    {
+      "en": "link",
+      "th": "เชื่อมโยง"
+    },
+    {
+      "en": "location",
+      "th": "สถานที่"
+    },
+    {
+      "en": "maximum",
+      "th": "สูงสุด"
+    },
+    {
+      "en": "minorities",
+      "th": "ชนกลุ่มน้อย"
+    },
+    {
+      "en": "negative",
+      "th": "เชิงลบ"
+    },
+    {
+      "en": "outcomes",
+      "th": "ผลลัพธ์"
+    },
+    {
+      "en": "partnership",
+      "th": "ความร่วมมือ"
+    },
+    {
+      "en": "philosophy",
+      "th": "ปรัชญา"
+    },
+    {
+      "en": "physical",
+      "th": "ทางกายภาพ"
+    },
+    {
+      "en": "proportion",
+      "th": "สัดส่วน"
+    },
+    {
+      "en": "published",
+      "th": "ตีพิมพ์"
+    },
+    {
+      "en": "reaction",
+      "th": "ปฏิกิริยา"
+    }
+  ],
+  "awl12": [
+    {
+      "en": "registered",
+      "th": "ลงทะเบียน"
+    },
+    {
+      "en": "reliance",
+      "th": "การพึ่งพา"
+    },
+    {
+      "en": "removed",
+      "th": "นำออก"
+    },
+    {
+      "en": "scheme",
+      "th": "แผนการ"
+    },
+    {
+      "en": "sequence",
+      "th": "ลำดับ"
+    },
+    {
+      "en": "sex",
+      "th": "เพศ"
+    },
+    {
+      "en": "shift",
+      "th": "เปลี่ยน / กะ"
+    },
+    {
+      "en": "specified",
+      "th": "ระบุ"
+    },
+    {
+      "en": "sufficient",
+      "th": "เพียงพอ"
+    },
+    {
+      "en": "task",
+      "th": "งาน"
+    },
+    {
+      "en": "technical",
+      "th": "ทางเทคนิค"
+    },
+    {
+      "en": "techniques",
+      "th": "เทคนิค"
+    },
+    {
+      "en": "technology",
+      "th": "เทคโนโลยี"
+    },
+    {
+      "en": "validity",
+      "th": "ความถูกต้อง"
+    },
+    {
+      "en": "volume",
+      "th": "ปริมาณ / เล่ม"
+    }
+  ],
+  "awl13": [
+    {
+      "en": "access",
+      "th": "การเข้าถึง"
+    },
+    {
+      "en": "adequate",
+      "th": "เพียงพอ"
+    },
+    {
+      "en": "annual",
+      "th": "ประจำปี"
+    },
+    {
+      "en": "apparent",
+      "th": "เห็นได้ชัด"
+    },
+    {
+      "en": "approximated",
+      "th": "ประมาณ"
+    },
+    {
+      "en": "attitudes",
+      "th": "ทัศนคติ"
+    },
+    {
+      "en": "attributed",
+      "th": "ระบุว่าเป็นผลจาก"
+    },
+    {
+      "en": "civil",
+      "th": "พลเมือง / ทางแพ่ง"
+    },
+    {
+      "en": "code",
+      "th": "รหัส"
+    },
+    {
+      "en": "commitment",
+      "th": "ความมุ่งมั่น"
+    },
+    {
+      "en": "communication",
+      "th": "การสื่อสาร"
+    },
+    {
+      "en": "concentration",
+      "th": "สมาธิ"
+    },
+    {
+      "en": "conference",
+      "th": "การประชุม"
+    },
+    {
+      "en": "contrast",
+      "th": "ความแตกต่าง"
+    },
+    {
+      "en": "cycle",
+      "th": "วงจร"
+    }
+  ],
+  "awl14": [
+    {
+      "en": "debate",
+      "th": "การอภิปราย"
+    },
+    {
+      "en": "despite",
+      "th": "แม้ว่า"
+    },
+    {
+      "en": "dimensions",
+      "th": "มิติ"
+    },
+    {
+      "en": "domestic",
+      "th": "ภายในประเทศ"
+    },
+    {
+      "en": "emerged",
+      "th": "ปรากฏขึ้น"
+    },
+    {
+      "en": "error",
+      "th": "ข้อผิดพลาด"
+    },
+    {
+      "en": "ethnic",
+      "th": "ชาติพันธุ์"
+    },
+    {
+      "en": "goals",
+      "th": "เป้าหมาย"
+    },
+    {
+      "en": "granted",
+      "th": "อนุญาต / มอบให้"
+    },
+    {
+      "en": "hence",
+      "th": "ดังนั้น"
+    },
+    {
+      "en": "hypothesis",
+      "th": "สมมติฐาน"
+    },
+    {
+      "en": "implementation",
+      "th": "การดำเนินการ"
+    },
+    {
+      "en": "implications",
+      "th": "ผลกระทบ / นัย"
+    },
+    {
+      "en": "imposed",
+      "th": "บังคับใช้"
+    },
+    {
+      "en": "integration",
+      "th": "การรวมเข้าด้วยกัน"
+    }
+  ],
+  "awl15": [
+    {
+      "en": "internal",
+      "th": "ภายใน"
+    },
+    {
+      "en": "investigation",
+      "th": "การสืบสวน / ตรวจสอบ"
+    },
+    {
+      "en": "job",
+      "th": "งาน"
+    },
+    {
+      "en": "label",
+      "th": "ป้าย / ติดป้าย"
+    },
+    {
+      "en": "mechanism",
+      "th": "กลไก"
+    },
+    {
+      "en": "obvious",
+      "th": "ชัดเจน"
+    },
+    {
+      "en": "occupational",
+      "th": "เกี่ยวกับอาชีพ"
+    },
+    {
+      "en": "option",
+      "th": "ทางเลือก"
+    },
+    {
+      "en": "output",
+      "th": "ผลผลิต"
+    },
+    {
+      "en": "overall",
+      "th": "โดยรวม"
+    },
+    {
+      "en": "parallel",
+      "th": "ขนาน"
+    },
+    {
+      "en": "parameters",
+      "th": "พารามิเตอร์"
+    },
+    {
+      "en": "phase",
+      "th": "ระยะ / ขั้นตอน"
+    },
+    {
+      "en": "predicted",
+      "th": "คาดการณ์"
+    },
+    {
+      "en": "principal",
+      "th": "หลัก / สำคัญ"
+    }
+  ],
+  "awl16": [
+    {
+      "en": "prior",
+      "th": "ก่อนหน้า"
+    },
+    {
+      "en": "professional",
+      "th": "มืออาชีพ"
+    },
+    {
+      "en": "project",
+      "th": "โครงการ"
+    },
+    {
+      "en": "promote",
+      "th": "ส่งเสริม"
+    },
+    {
+      "en": "regime",
+      "th": "ระบอบ"
+    },
+    {
+      "en": "resolution",
+      "th": "การแก้ปัญหา / มติ"
+    },
+    {
+      "en": "retained",
+      "th": "เก็บรักษาไว้"
+    },
+    {
+      "en": "series",
+      "th": "ชุด / ลำดับ"
+    },
+    {
+      "en": "statistics",
+      "th": "สถิติ"
+    },
+    {
+      "en": "status",
+      "th": "สถานะ"
+    },
+    {
+      "en": "stress",
+      "th": "ความเครียด"
+    },
+    {
+      "en": "subsequent",
+      "th": "ภายหลัง"
+    },
+    {
+      "en": "sum",
+      "th": "ผลรวม"
+    },
+    {
+      "en": "summary",
+      "th": "สรุป"
+    },
+    {
+      "en": "undertaken",
+      "th": "ดำเนินการ"
+    }
+  ],
+  "awl17": [
+    {
+      "en": "academic",
+      "th": "ทางวิชาการ"
+    },
+    {
+      "en": "adjustment",
+      "th": "การปรับตัว"
+    },
+    {
+      "en": "alter",
+      "th": "เปลี่ยนแปลง"
+    },
+    {
+      "en": "amendment",
+      "th": "การแก้ไข"
+    },
+    {
+      "en": "aware",
+      "th": "ตระหนัก"
+    },
+    {
+      "en": "capacity",
+      "th": "ความสามารถ / ความจุ"
+    },
+    {
+      "en": "challenge",
+      "th": "ความท้าทาย"
+    },
+    {
+      "en": "clause",
+      "th": "ข้อกำหนด"
+    },
+    {
+      "en": "compounds",
+      "th": "สารประกอบ"
+    },
+    {
+      "en": "conflict",
+      "th": "ความขัดแย้ง"
+    },
+    {
+      "en": "consultation",
+      "th": "การปรึกษาหารือ"
+    },
+    {
+      "en": "contact",
+      "th": "ติดต่อ"
+    },
+    {
+      "en": "decline",
+      "th": "ลดลง / ปฏิเสธ"
+    },
+    {
+      "en": "discretion",
+      "th": "ดุลยพินิจ"
+    },
+    {
+      "en": "draft",
+      "th": "ร่าง"
+    }
+  ],
+  "awl18": [
+    {
+      "en": "enable",
+      "th": "ทำให้สามารถ"
+    },
+    {
+      "en": "energy",
+      "th": "พลังงาน"
+    },
+    {
+      "en": "enforcement",
+      "th": "การบังคับใช้"
+    },
+    {
+      "en": "entities",
+      "th": "หน่วยงาน / สิ่งต่าง ๆ"
+    },
+    {
+      "en": "equivalent",
+      "th": "เทียบเท่า"
+    },
+    {
+      "en": "evolution",
+      "th": "วิวัฒนาการ"
+    },
+    {
+      "en": "expansion",
+      "th": "การขยายตัว"
+    },
+    {
+      "en": "exposure",
+      "th": "การเปิดเผย / การสัมผัส"
+    },
+    {
+      "en": "external",
+      "th": "ภายนอก"
+    },
+    {
+      "en": "facilitate",
+      "th": "อำนวยความสะดวก"
+    },
+    {
+      "en": "fundamental",
+      "th": "พื้นฐาน / สำคัญ"
+    },
+    {
+      "en": "generated",
+      "th": "สร้างขึ้น"
+    },
+    {
+      "en": "generation",
+      "th": "รุ่น / การผลิต"
+    },
+    {
+      "en": "image",
+      "th": "ภาพ"
+    },
+    {
+      "en": "liberal",
+      "th": "เสรี"
+    }
+  ],
+  "awl19": [
+    {
+      "en": "licence",
+      "th": "ใบอนุญาต"
+    },
+    {
+      "en": "logic",
+      "th": "ตรรกะ"
+    },
+    {
+      "en": "marginal",
+      "th": "เล็กน้อย / ชายขอบ"
+    },
+    {
+      "en": "medical",
+      "th": "ทางการแพทย์"
+    },
+    {
+      "en": "mental",
+      "th": "ทางจิตใจ"
+    },
+    {
+      "en": "modified",
+      "th": "ปรับเปลี่ยน"
+    },
+    {
+      "en": "monitoring",
+      "th": "การติดตาม"
+    },
+    {
+      "en": "network",
+      "th": "เครือข่าย"
+    },
+    {
+      "en": "notion",
+      "th": "แนวคิด"
+    },
+    {
+      "en": "objective",
+      "th": "วัตถุประสงค์"
+    },
+    {
+      "en": "orientation",
+      "th": "แนวทาง / การวางทิศทาง"
+    },
+    {
+      "en": "perspective",
+      "th": "มุมมอง"
+    },
+    {
+      "en": "precise",
+      "th": "แม่นยำ"
+    },
+    {
+      "en": "prime",
+      "th": "หลัก / สำคัญ"
+    },
+    {
+      "en": "psychology",
+      "th": "จิตวิทยา"
+    }
+  ],
+  "awl20": [
+    {
+      "en": "pursue",
+      "th": "มุ่งดำเนินตาม"
+    },
+    {
+      "en": "ratio",
+      "th": "อัตราส่วน"
+    },
+    {
+      "en": "rejected",
+      "th": "ปฏิเสธ"
+    },
+    {
+      "en": "revenue",
+      "th": "รายได้"
+    },
+    {
+      "en": "stability",
+      "th": "ความมั่นคง"
+    },
+    {
+      "en": "styles",
+      "th": "รูปแบบ"
+    },
+    {
+      "en": "substitution",
+      "th": "การแทนที่"
+    },
+    {
+      "en": "sustainable",
+      "th": "ยั่งยืน"
+    },
+    {
+      "en": "symbolic",
+      "th": "เชิงสัญลักษณ์"
+    },
+    {
+      "en": "target",
+      "th": "เป้าหมาย"
+    },
+    {
+      "en": "transition",
+      "th": "การเปลี่ยนผ่าน"
+    },
+    {
+      "en": "trend",
+      "th": "แนวโน้ม"
+    },
+    {
+      "en": "version",
+      "th": "ฉบับ / เวอร์ชัน"
+    },
+    {
+      "en": "welfare",
+      "th": "สวัสดิการ"
+    },
+    {
+      "en": "whereas",
+      "th": "ในขณะที่"
+    }
+  ]
 };
-
-const allData = [
-    ...categories.unit3, 
-    ...categories.unit4, 
-    ...categories.unit5, 
-    ...categories.sheet, 
-    ...categories.phrasalOff, 
-    ...categories.phrasalDown, 
-    ...categories.phrasalOver
-];
-
-let currentQueue = [];
-let currentCard = null;
-
+const allData = Object.values(categories).flat();
+let currentQueue = [], currentCard = null;
 document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById('count-unit3').innerText = `${categories.unit3.length} คำ`;
-    document.getElementById('count-unit4').innerText = `${categories.unit4.length} คำ`;
-    document.getElementById('count-unit5').innerText = `${categories.unit5.length} คำ`;
-    document.getElementById('count-sheet').innerText = `${categories.sheet.length} คำ`;
-    document.getElementById('count-phrasalOff').innerText = `${categories.phrasalOff.length} คำ`;
-    document.getElementById('count-phrasalDown').innerText = `${categories.phrasalDown.length} คำ`;
-    document.getElementById('count-phrasalOver').innerText = `${categories.phrasalOver.length} คำ`;
-    document.getElementById('count-all').innerText = `${allData.length} คำ`;
+  document.getElementById('count-awl11').innerText = categories.awl11.length + ' คำ';
+  document.getElementById('count-awl12').innerText = categories.awl12.length + ' คำ';
+  document.getElementById('count-awl13').innerText = categories.awl13.length + ' คำ';
+  document.getElementById('count-awl14').innerText = categories.awl14.length + ' คำ';
+  document.getElementById('count-awl15').innerText = categories.awl15.length + ' คำ';
+  document.getElementById('count-awl16').innerText = categories.awl16.length + ' คำ';
+  document.getElementById('count-awl17').innerText = categories.awl17.length + ' คำ';
+  document.getElementById('count-awl18').innerText = categories.awl18.length + ' คำ';
+  document.getElementById('count-awl19').innerText = categories.awl19.length + ' คำ';
+  document.getElementById('count-awl20').innerText = categories.awl20.length + ' คำ';
+  document.getElementById('count-all').innerText = allData.length + ' คำ';
 });
-
 function startCategory(catKey) {
-    if (catKey === 'all') {
-        currentQueue = [...allData];
-    } else {
-        currentQueue = [...categories[catKey]];
-    }
-    
-    currentQueue.sort(() => Math.random() - 0.5);
-
-    document.getElementById('selection-screen').style.display = 'none';
-    document.getElementById('completion-screen').style.display = 'none';
-    document.getElementById('flashcard-app').style.display = 'block';
-    document.getElementById('subtitle').style.display = 'none';
-    
-    nextCard();
+  currentQueue = [...(catKey === 'all' ? allData : categories[catKey])];
+  currentQueue.sort(() => Math.random() - 0.5);
+  document.getElementById('selection-screen').style.display = 'none';
+  document.getElementById('completion-screen').style.display = 'none';
+  document.getElementById('flashcard-app').style.display = 'block';
+  document.getElementById('subtitle').style.display = 'none'; nextCard();
 }
-
 function goHome() {
-    document.getElementById('flashcard-app').style.display = 'none';
-    document.getElementById('completion-screen').style.display = 'none';
-    document.getElementById('selection-screen').style.display = 'flex';
-    document.getElementById('subtitle').style.display = 'block';
+  document.getElementById('flashcard-app').style.display = 'none';
+  document.getElementById('completion-screen').style.display = 'none';
+  document.getElementById('selection-screen').style.display = 'flex';
+  document.getElementById('subtitle').style.display = 'block';
 }
-
 function nextCard() {
-    if (currentQueue.length === 0) {
-        document.getElementById('flashcard-app').style.display = 'none';
-        document.getElementById('completion-screen').style.display = 'block';
-        return;
-    }
-
-    document.getElementById('stats').innerText = `คำที่เหลือต้องเคลียร์: ${currentQueue.length} คำ`;
-
-    currentCard = currentQueue[0];
-
-    // เปลี่ยนมาใช้วิธีเปิด/ปิดการแสดงผลหน้าหน้า (Front) และหน้าหลัง (Back) แทนการใช้ 3D Transform หมวดอนิเมชัน
-    document.getElementById('card-front').style.display = 'flex';
-    document.getElementById('card-back').style.display = 'none';
-
-    document.getElementById('front-word').innerText = currentCard.en;
-    document.getElementById('back-word').innerText = currentCard.th;
+  if (!currentQueue.length) { document.getElementById('flashcard-app').style.display = 'none'; document.getElementById('completion-screen').style.display = 'block'; return; }
+  document.getElementById('stats').innerText = 'คำที่เหลือต้องเคลียร์: ' + currentQueue.length + ' คำ';
+  currentCard = currentQueue[0];
+  document.getElementById('card-front').style.display = 'flex'; document.getElementById('card-back').style.display = 'none';
+  document.getElementById('front-word').innerText = currentCard.en; document.getElementById('back-word').innerText = currentCard.th;
 }
-
 function toggleFlip() {
-    const frontFace = document.getElementById('card-front');
-    const backFace = document.getElementById('card-back');
-
-    if (frontFace.style.display === 'none') {
-        frontFace.style.display = 'flex';
-        backFace.style.display = 'none';
-    } else {
-        frontFace.style.display = 'none';
-        backFace.style.display = 'flex';
-    }
+  const front = document.getElementById('card-front'), back = document.getElementById('card-back');
+  if (front.style.display === 'none') { front.style.display = 'flex'; back.style.display = 'none'; }
+  else { front.style.display = 'none'; back.style.display = 'flex'; }
 }
-
 function answerCard(isCorrect) {
-    const answeredCard = currentQueue.shift();
-
-    if (!isCorrect) {
-        const randomIndex = Math.floor(Math.random() * (currentQueue.length + 1));
-        currentQueue.splice(randomIndex, 0, answeredCard);
-    }
-
-    nextCard();
+  const answered = currentQueue.shift();
+  if (!isCorrect) currentQueue.splice(Math.floor(Math.random() * (currentQueue.length + 1)), 0, answered);
+  nextCard();
 }
