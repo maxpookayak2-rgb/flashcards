@@ -31,25 +31,37 @@
     <div id="flashcard-app" style="display: none; width: 100%;">
         <div class="menu-bar">
             <button class="btn-back" onclick="goHome()">⬅ เลือกหมวดหมู่</button>
-            <div id="stats" class="stats" style="margin: 0;">คำที่เหลือ: 0</div>
+            <div class="stats" id="overall-stats">Meaning: 0 | Synonyms: 0</div>
         </div>
-
-        <div class="card-container" onclick="toggleFlip()">
-            <div class="card" id="card">
-                <div class="card-face card-front" id="card-front">
-                    <div class="card-word" id="front-word">Loading...</div>
-                    <div class="card-hint">แตะการ์ดเพื่อดูความหมาย</div>
+        <div class="mode-grid">
+            <section class="mode-panel meaning-panel">
+                <h2>Meaning Mode</h2>
+                <div class="mode-stats" id="meaning-stats">คำที่เหลือ: 0</div>
+                <div class="card-container" onclick="toggleFlip('meaning')">
+                    <div class="card">
+                        <div class="card-face card-front" id="meaning-front"><div class="card-word" id="meaning-word">Loading...</div><div class="card-hint">แตะเพื่อดูความหมาย</div></div>
+                        <div class="card-face card-back" id="meaning-back" style="display:none;"><div class="card-word" id="meaning-answer">Loading...</div><div class="card-hint">แตะเพื่อกลับ</div></div>
+                    </div>
                 </div>
-                <div class="card-face card-back" id="card-back" style="display: none;">
-                    <div class="card-word" id="back-word">Loading...</div>
-                    <div class="card-hint">แตะการ์ดเพื่อกลับด้านหน้า</div>
+                <div class="buttons">
+                    <button class="btn btn-wrong" onclick="answerCard('meaning',false)">❌ จำไม่ได้</button>
+                    <button class="btn btn-right" onclick="answerCard('meaning',true)">✔️ จำได้</button>
                 </div>
-            </div>
-        </div>
-
-        <div class="buttons" id="action-buttons">
-            <button class="btn btn-wrong" onclick="answerCard(false)">❌ จำไม่ได้ / ผิด (วนซ้ำ)</button>
-            <button class="btn btn-right" onclick="answerCard(true)">✔️ จำได้ / ถูก</button>
+            </section>
+            <section class="mode-panel synonyms-panel">
+                <h2>Synonyms Mode</h2>
+                <div class="mode-stats" id="synonyms-stats">คำที่เหลือ: 0</div>
+                <div class="card-container" onclick="toggleFlip('synonyms')">
+                    <div class="card">
+                        <div class="card-face card-front" id="synonyms-front"><div class="card-word" id="synonyms-word">Loading...</div><div class="card-hint">แตะเพื่อดูคำที่เกี่ยวข้อง</div></div>
+                        <div class="card-face card-back" id="synonyms-back" style="display:none;"><div class="card-word synonyms-answer" id="synonyms-answer">Loading...</div><div class="card-hint">คำใน Word Family / Synonyms</div></div>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-wrong" onclick="answerCard('synonyms',false)">❌ จำไม่ได้</button>
+                    <button class="btn btn-right" onclick="answerCard('synonyms',true)">✔️ จำได้</button>
+                </div>
+            </section>
         </div>
     </div>
 
