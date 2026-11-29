@@ -702,61 +702,69 @@ const relatedWords = {
 };
 
 function shuffled(list) { return [...list].sort(() => Math.random() - 0.5); }
+let activeMode = 'meaning', selectedData = [], reviewQueue = [], currentCard = null, currentCategory = 'all';
 document.addEventListener("DOMContentLoaded", () => {
-  Object.keys(categories).forEach(k => document.getElementById('count-' + k).innerText = categories[k].length + ' คำ');
-  document.getElementById('count-all').innerText = allData.length + ' คำ';
+  Object.keys(categories).forEach(k => { const el=document.getElementById('count-'+k); if(el) el.innerText=categories[k].length+' คำ'; });
+  const allCount=document.getElementById('count-all'); if(allCount) allCount.innerText=allData.length+' คำ';
 });
+function chooseMode(mode) {
+  activeMode=mode;
+  document.getElementById('mode-screen').style.display='none';
+  document.getElementById('selection-screen').style.display='flex';
+  document.getElementById('selected-mode-title').innerText=mode==='meaning'?'Meaning Mode — เลือกชุดคำศัพท์':'Synonyms Mode — เลือกชุดคำศัพท์';
+  document.getElementById('subtitle').innerText=mode==='meaning'?'ฝึกจำความหมายภาษาไทย':'ฝึกจำคำที่เกี่ยวข้อง / Word Family';
+}
+function backToModes() {
+  document.getElementById('selection-screen').style.display='none';
+  document.getElementById('mode-screen').style.display='block';
+  document.getElementById('subtitle').innerText='เลือกโหมดและหมวดหมู่คำศัพท์ที่ต้องการฝึก';
+}
 function startCategory(catKey) {
-  const data = (catKey === 'all' ? allData : categories[catKey]).map(w => ({...w}));
-  selectedData = data;
-  meaningQueue = shuffled(data);
-  synonymsQueue = shuffled(data);
-  document.getElementById('selection-screen').style.display = 'none';
-  document.getElementById('completion-screen').style.display = 'none';
-  document.getElementById('flashcard-app').style.display = 'block';
-  document.getElementById('subtitle').style.display = 'none';
-  nextCard('meaning'); nextCard('synonyms'); updateStats();
+  currentCategory=catKey;
+  selectedData=(catKey==='all'?allData:categories[catKey]).map(w=>({...w}));
+  reviewQueue=shuffled(selectedData);
+  document.getElementById('selection-screen').style.display='none';
+  document.getElementById('completion-screen').style.display='none';
+  document.getElementById('flashcard-app').style.display='block';
+  document.getElementById('subtitle').style.display='none';
+  document.getElementById('active-mode-heading').innerText=activeMode==='meaning'?'📖 Meaning Mode':'🔗 Synonyms Mode';
+  document.getElementById('card-hint').innerText=activeMode==='meaning'?'แตะเพื่อดูความหมายภาษาไทย':'แตะเพื่อดูคำที่เกี่ยวข้อง / Word Family';
+  nextCard();
 }
-function goHome() {
-  document.getElementById('flashcard-app').style.display = 'none';
-  document.getElementById('completion-screen').style.display = 'none';
-  document.getElementById('selection-screen').style.display = 'flex';
-  document.getElementById('subtitle').style.display = 'block';
+function backToCategories() {
+  document.getElementById('flashcard-app').style.display='none';
+  document.getElementById('completion-screen').style.display='none';
+  document.getElementById('selection-screen').style.display='flex';
+  document.getElementById('subtitle').style.display='block';
 }
-function nextCard(mode) {
-  const queue = mode === 'meaning' ? meaningQueue : synonymsQueue;
-  if (!queue.length) {
-    document.getElementById(mode + '-word').innerText = '🎉 เคลียร์ครบแล้ว!';
-    document.getElementById(mode + '-answer').innerText = 'ทบทวนครบทุกคำแล้ว';
-    document.getElementById(mode + '-front').style.display = 'flex';
-    document.getElementById(mode + '-back').style.display = 'none';
-    updateStats(); return;
+function goHome() { backToModes(); }
+function nextCard() {
+  if(!reviewQueue.length) {
+    document.getElementById('flashcard-app').style.display='none';
+    document.getElementById('completion-screen').style.display='block';
+    return;
   }
-  const card = queue[0];
-  if (mode === 'meaning') currentMeaning = card; else currentSynonyms = card;
-  document.getElementById(mode + '-front').style.display = 'flex';
-  document.getElementById(mode + '-back').style.display = 'none';
-  document.getElementById(mode + '-word').innerText = card.en;
-  document.getElementById(mode + '-answer').innerText = mode === 'meaning' ? card.th : (relatedWords[card.en.toLowerCase()] || 'ยังไม่มีรายการคำใน Word Family สำหรับคำนี้');
-  updateStats();
+  currentCard=reviewQueue[0];
+  document.getElementById('card-word').innerText=currentCard.en;
+  document.getElementById('card-answer').innerText=activeMode==='meaning'?currentCard.th:(relatedWords[currentCard.en.toLowerCase()]||'ยังไม่มีรายการคำใน Word Family สำหรับคำนี้');
+  document.getElementById('card-front').style.display='flex';
+  document.getElementById('card-back').style.display='none';
+  document.getElementById('overall-stats').innerText='เหลือ '+reviewQueue.length+' คำ';
 }
-function restartMode(mode) {
-  if (mode === 'meaning') meaningQueue = shuffled(selectedData); else synonymsQueue = shuffled(selectedData);
-  nextCard(mode); updateStats();
+function restartSet() {
+  reviewQueue=shuffled(selectedData);
+  document.getElementById('completion-screen').style.display='none';
+  document.getElementById('flashcard-app').style.display='block';
+  nextCard();
 }
-function updateStats() {
-  document.getElementById('meaning-stats').innerText = 'คำที่เหลือ: ' + meaningQueue.length;
-  document.getElementById('synonyms-stats').innerText = 'คำที่เหลือ: ' + synonymsQueue.length;
-  document.getElementById('overall-stats').innerText = 'Meaning: ' + meaningQueue.length + ' | Synonyms: ' + synonymsQueue.length;
+function toggleFlip() {
+  const front=document.getElementById('card-front'),back=document.getElementById('card-back');
+  if(front.style.display==='none'){front.style.display='flex';back.style.display='none';}
+  else{front.style.display='none';back.style.display='flex';}
 }
-function toggleFlip(mode) {
-  const front = document.getElementById(mode + '-front'), back = document.getElementById(mode + '-back');
-  if (front.style.display === 'none') { front.style.display = 'flex'; back.style.display = 'none'; }
-  else { front.style.display = 'none'; back.style.display = 'flex'; }
-}
-function answerCard(mode, isCorrect) {
-  const queue = mode === 'meaning' ? meaningQueue : synonymsQueue;
-  const answered = queue.shift();
-  if (!isCorrect) queue.splice(Math.floor(Math.random() * (queue.length + 1)), 0, answered);
-  nextCard(mode); updateStats();
+function answerCard(isCorrect) {
+  if(!reviewQueue.length)return;
+  const answered=reviewQueue.shift();
+  if(!isCorrect) reviewQueue.splice(Math.floor(Math.random()*(reviewQueue.length+1)),0,answered);
+  nextCard();
 }
