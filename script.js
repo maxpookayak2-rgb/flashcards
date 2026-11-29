@@ -622,7 +622,7 @@ const categories = {
   ]
 };
 const allData = Object.values(categories).flat();
-let meaningQueue = [], synonymsQueue = [], currentMeaning = null, currentSynonyms = null, selectedData = [];
+let meaningQueue = [], synonymsQueue = [], currentMeaning = null, currentSynonyms = null;
 
 // Related words (Word Family / synonym-like terms) for the supplied AWL lists.
 const relatedWords = {
