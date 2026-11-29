@@ -233,3 +233,24 @@ button.btn:active {
 .mode-panel .buttons { gap:8px; }
 .mode-panel button.btn { padding:11px 8px; font-size:.92rem; }
 @media(max-width:760px) { .mode-grid { grid-template-columns:1fr; } .mode-panel .card-container { height:230px; } }
+
+/* Mode first, then choose vocabulary set */
+.container { max-width: 560px; }
+.mode-selection { width:100%; text-align:center; }
+.mode-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:22px 0; }
+.mode-choice { border:2px solid #e2e8f0; border-radius:18px; background:white; padding:24px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; color:var(--text); transition:.2s; min-height:170px; }
+.mode-choice:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.07); }
+.meaning-choice:hover { border-color:#6366f1; background:#f5f3ff; }
+.synonyms-choice:hover { border-color:#10b981; background:#ecfdf5; }
+.mode-choice-icon { font-size:2.2rem; }
+.mode-choice strong { font-size:1.15rem; }
+.mode-choice span:last-child { font-size:.88rem; color:var(--text-light); }
+.set-selection { align-items:stretch; }
+.set-selection h2 { text-align:center; margin:8px 0; }
+.set-count { font-size:.85rem; color:#64748b; }
+.all-set { background:#e0e7ff!important; border-color:#c7d2fe!important; color:var(--primary)!important; }
+.active-mode-heading { text-align:center; margin:6px 0 14px; }
+#flashcard-app .card-container { max-width:100%; }
+#flashcard-app .buttons { display:flex; gap:12px; }
+#flashcard-app .buttons button { flex:1; }
+@media(max-width:540px) { .mode-choice-grid { grid-template-columns:1fr; } .mode-choice { min-height:120px; padding:18px; } }
