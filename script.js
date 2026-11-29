@@ -726,8 +726,10 @@ function goHome() {
 function nextCard(mode) {
   const queue = mode === 'meaning' ? meaningQueue : synonymsQueue;
   if (!queue.length) {
-    const panel = document.querySelector(mode === 'meaning' ? '.meaning-panel' : '.synonyms-panel');
-    panel.innerHTML = '<h2>' + (mode === 'meaning' ? 'Meaning Mode' : 'Synonyms Mode') + '</h2><div class="completion-screen"><h3>🎉 เคลียร์ครบแล้ว!</h3><button class="btn-restart" onclick="restartMode(\'' + mode + '\')">เริ่มทบทวนใหม่</button></div>';
+    document.getElementById(mode + '-word').innerText = '🎉 เคลียร์ครบแล้ว!';
+    document.getElementById(mode + '-answer').innerText = 'ทบทวนครบทุกคำแล้ว';
+    document.getElementById(mode + '-front').style.display = 'flex';
+    document.getElementById(mode + '-back').style.display = 'none';
     updateStats(); return;
   }
   const card = queue[0];
@@ -738,7 +740,10 @@ function nextCard(mode) {
   document.getElementById(mode + '-answer').innerText = mode === 'meaning' ? card.th : (relatedWords[card.en.toLowerCase()] || 'ยังไม่มีรายการคำใน Word Family สำหรับคำนี้');
   updateStats();
 }
-function restartMode(mode) {\n  if (mode === 'meaning') meaningQueue = shuffled(selectedData); else synonymsQueue = shuffled(selectedData);\n  nextCard(mode); updateStats();\n}
+function restartMode(mode) {
+  if (mode === 'meaning') meaningQueue = shuffled(selectedData); else synonymsQueue = shuffled(selectedData);
+  nextCard(mode); updateStats();
+}
 function updateStats() {
   document.getElementById('meaning-stats').innerText = 'คำที่เหลือ: ' + meaningQueue.length;
   document.getElementById('synonyms-stats').innerText = 'คำที่เหลือ: ' + synonymsQueue.length;
