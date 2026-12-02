@@ -11,9 +11,20 @@ let projects = [];
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+  document.getElementById('close-auth-button').addEventListener('click', closeAuthScreen);
+  document.getElementById('open-login-button').addEventListener('click', () => openAuthScreen('login'));
+  document.getElementById('open-signup-button').addEventListener('click', () => openAuthScreen('signup'));
+  document.getElementById('hero-start-button').addEventListener('click', () => openAuthScreen('signup'));
+  document.getElementById('preview-project-button').addEventListener('click', () => openAuthScreen('login'));
+  document.getElementById('auth-screen').addEventListener('click', (event) => {
+    if (event.target.id === 'auth-screen') closeAuthScreen();
+  });
   document.getElementById('auth-switch-button').addEventListener('click', toggleAuthMode);
   document.getElementById('logout-button').addEventListener('click', handleLogout);
-  document.getElementById('create-project-button').addEventListener('click', openProjectModal);
+  document.getElementById('create-project-button').addEventListener('click', () => {
+    if (!currentUser) { openAuthScreen('login'); return; }
+    openProjectModal();
+  });
   document.getElementById('project-form').addEventListener('submit', createProject);
   document.getElementById('close-project-modal').addEventListener('click', closeProjectModal);
   document.getElementById('cancel-project-modal').addEventListener('click', closeProjectModal);
@@ -21,7 +32,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.target.id === 'project-modal') closeProjectModal();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeProjectModal();
+    if (event.key === 'Escape') {
+      closeProjectModal();
+      closeAuthScreen();
+    }
   });
   document.getElementById('back-to-projects').addEventListener('click', showProjectsView);
   document.getElementById('flashcard-form').addEventListener('submit', saveFlashcard);
@@ -58,18 +72,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ---------------- Authentication ----------------
 function showAuthenticatedApp(user) {
-  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('auth-screen').hidden = true;
+  document.getElementById('public-landing').hidden = true;
   document.getElementById('app-container').style.display = 'flex';
+  document.body.classList.remove('auth-open');
   document.getElementById('user-email').textContent = user.email || 'ผู้ใช้';
 }
 
 function showAuthScreen() {
-  document.getElementById('auth-screen').style.display = 'flex';
   document.getElementById('app-container').style.display = 'none';
+  document.getElementById('public-landing').hidden = false;
+  document.getElementById('auth-screen').hidden = true;
+  document.body.classList.remove('auth-open');
 }
 
-function toggleAuthMode() {
-  authMode = authMode === 'login' ? 'signup' : 'login';
+function openAuthScreen(mode = 'login') {
+  authMode = mode;
+  updateAuthModeUI();
+  document.getElementById('auth-screen').hidden = false;
+  document.body.classList.add('auth-open');
+  showAuthMessage('');
+  setTimeout(() => document.getElementById('auth-email').focus(), 40);
+}
+
+function closeAuthScreen() {
+  document.getElementById('auth-screen').hidden = true;
+  document.body.classList.remove('auth-open');
+}
+
+function updateAuthModeUI() {
   const isSignup = authMode === 'signup';
   document.getElementById('auth-title').textContent = isSignup ? 'สร้างบัญชีใหม่' : 'ยินดีต้อนรับ';
   document.getElementById('auth-description').textContent = isSignup
@@ -79,6 +110,11 @@ function toggleAuthMode() {
   document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
   document.getElementById('auth-switch').firstChild.textContent = isSignup ? 'มีบัญชีอยู่แล้วใช่ไหม? ' : 'ยังไม่มีบัญชีใช่ไหม? ';
   document.getElementById('auth-switch-button').textContent = isSignup ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+}
+
+function toggleAuthMode() {
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  updateAuthModeUI();
   showAuthMessage('');
 }
 
