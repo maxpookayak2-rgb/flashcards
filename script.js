@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('auth-switch-button').addEventListener('click', toggleAuthMode);
   document.getElementById('logout-button').addEventListener('click', handleLogout);
+  document.getElementById('home-button').addEventListener('click', showProjectsView);
   document.getElementById('create-project-button').addEventListener('click', () => {
     if (!currentUser) { openAuthScreen('login'); return; }
     openProjectModal();
