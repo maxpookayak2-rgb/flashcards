@@ -674,3 +674,31 @@ body.auth-open { overflow:hidden; }
  .scan-controls { align-items:stretch; flex-direction:column; }
  .scan-controls button { width:100%; }
 }
+
+
+/* Layout refinements for the project study and vocabulary sections */
+#app-container { max-width: 980px; }
+#project-detail-view { display:block; }
+.project-title-block { margin-bottom:28px; }
+.study-launch-panel {
+  width:100%; box-sizing:border-box; margin:0 0 34px; padding:24px 26px;
+  display:flex; align-items:center; justify-content:space-between; gap:22px;
+}
+.study-launch-panel > div { min-width:0; }
+.study-launch-panel h3 { font-size:1.12rem; line-height:1.4; }
+.study-launch-panel p { max-width:560px; line-height:1.7; }
+.study-launch-panel .primary-button { white-space:nowrap; min-height:46px; padding:13px 22px; }
+.study-status { flex:1 0 100%; margin:0; color:#64748b; font-size:.86rem; line-height:1.5; }
+.study-status.error { color:#dc2626; }
+.study-launch-panel { flex-wrap:wrap; }
+#project-vocabulary-area { display:flex; flex-direction:column; gap:24px; }
+.add-card-panel { width:100%; box-sizing:border-box; }
+.image-scan-panel { width:100%; box-sizing:border-box; margin:0; }
+.vocabulary-heading { margin:4px 0 -12px; }
+.flashcards-list { width:100%; }
+@media(max-width:650px) {
+  .study-launch-panel { align-items:stretch; flex-direction:column; margin-bottom:30px; padding:20px; }
+  .study-launch-panel .primary-button { width:100%; white-space:normal; }
+  .study-status { flex-basis:auto; }
+  #project-vocabulary-area { gap:20px; }
+}
