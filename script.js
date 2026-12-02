@@ -522,6 +522,9 @@ async function startFlashcardStudy() {
   }
   studyQueue = shuffleCards(data);
   studyTotal = data.length;
+  const restartButton = document.getElementById('study-restart-button');
+  if (restartButton) restartButton.hidden = true;
+  document.getElementById('study-card').disabled = false;
   document.getElementById('study-launch-panel').hidden = true;
   document.getElementById('project-vocabulary-area').hidden = true;
   document.getElementById('study-panel').hidden = false;
