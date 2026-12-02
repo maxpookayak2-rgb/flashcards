@@ -301,6 +301,7 @@ async function createProject(event) {
 async function openProject(project) {
   currentProject = project;
   editingCardId = null;
+  document.getElementById('project-detail-view').classList.remove('study-mode');
   document.getElementById('study-panel').hidden = true;
   document.getElementById('project-vocabulary-area').hidden = false;
   document.getElementById('study-launch-panel').hidden = false;
@@ -821,6 +822,7 @@ async function startFlashcardStudy() {
     document.getElementById('study-card').disabled = false;
     document.getElementById('study-launch-panel').hidden = true;
     document.getElementById('project-vocabulary-area').hidden = true;
+    document.getElementById('project-detail-view').classList.add('study-mode');
     document.getElementById('study-panel').hidden = false;
     status.textContent = '';
     renderStudyCard();
