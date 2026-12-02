@@ -45,6 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('vocabulary-image-input').addEventListener('change', handleScanImageSelected);
   document.getElementById('scan-image-button').addEventListener('click', scanVocabularyImage);
   document.getElementById('save-scanned-words-button').addEventListener('click', saveScannedVocabulary);
+  document.getElementById('vocabulary-pdf-input').addEventListener('change', handlePdfSelected);
+  document.getElementById('scan-pdf-button').addEventListener('click', scanVocabularyPdf);
   document.getElementById('cancel-edit-button').addEventListener('click', resetFlashcardForm);
   document.getElementById('delete-project-button').addEventListener('click', deleteCurrentProject);
   document.getElementById('start-study-button').addEventListener('click', startFlashcardStudy);
@@ -605,6 +607,109 @@ async function saveScannedVocabulary() {
 
 function setScanStatus(message, isError = false) {
   const status = document.getElementById('scan-status');
+  status.textContent = message;
+  status.classList.toggle('error', isError);
+}
+
+// ---------------- GoodNotes PDF vocabulary import ----------------
+let selectedVocabularyPdf = null;
+
+function handlePdfSelected(event) {
+  const file = event.target.files?.[0] || null;
+  const button = document.getElementById('scan-pdf-button');
+  const info = document.getElementById('pdf-file-info');
+  const status = document.getElementById('pdf-scan-status');
+  status.textContent = '';
+  status.classList.remove('error');
+  if (!file) {
+    selectedVocabularyPdf = null;
+    button.disabled = true;
+    info.hidden = true;
+    return;
+  }
+  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+    setPdfScanStatus('กรุณาเลือกไฟล์ PDF เท่านั้น', true);
+    event.target.value = '';
+    button.disabled = true;
+    return;
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    setPdfScanStatus('ไฟล์มีขนาดใหญ่เกิน 25 MB กรุณาลดขนาดไฟล์ก่อน', true);
+    event.target.value = '';
+    button.disabled = true;
+    return;
+  }
+  selectedVocabularyPdf = file;
+  info.textContent = 'ไฟล์ที่เลือก: ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(1) + ' MB)';
+  info.hidden = false;
+  button.disabled = false;
+  setPdfScanStatus('เลือกไฟล์แล้ว พร้อมอ่านคำศัพท์');
+}
+
+async function scanVocabularyPdf() {
+  if (!selectedVocabularyPdf) return;
+  const button = document.getElementById('scan-pdf-button');
+  const review = document.getElementById('scan-review-area');
+  button.disabled = true;
+  review.hidden = true;
+  try {
+    if (!window.pdfjsLib) throw new Error('โหลดระบบอ่าน PDF ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ');
+    if (!window.Tesseract) throw new Error('โหลดระบบอ่านข้อความไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ');
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    setPdfScanStatus('กำลังเปิดไฟล์ PDF...');
+    const buffer = await selectedVocabularyPdf.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+    if (pdf.numPages > 15) {
+      throw new Error('ไฟล์นี้มี ' + pdf.numPages + ' หน้า ระบบรองรับครั้งละไม่เกิน 15 หน้า กรุณาแบ่งไฟล์ก่อน');
+    }
+    const worker = await Tesseract.createWorker('eng', 1, {
+      logger: info => {
+        if (info.status === 'recognizing text') {
+          setPdfScanStatus('กำลังอ่านข้อความจาก PDF ' + Math.round((info.progress || 0) * 100) + '%');
+        }
+      }
+    });
+    const allText = [];
+    try {
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        setPdfScanStatus('กำลังอ่านหน้า ' + pageNumber + ' / ' + pdf.numPages + '...');
+        const page = await pdf.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        await page.render({ canvasContext: context, viewport }).promise;
+        const result = await worker.recognize(canvas);
+        const pageText = result.data.text || '';
+        if (pageText.trim()) allText.push(pageText);
+        canvas.width = 0;
+        canvas.height = 0;
+        page.cleanup();
+      }
+    } finally {
+      await worker.terminate();
+    }
+    const extracted = allText.join('\n')
+      .split(/\r?\n/)
+      .map(line => line.replace(/^\s*[-*•\d.)]+\s*/, '').trim())
+      .filter(line => line.length > 0)
+      .join('\n');
+    if (!extracted) throw new Error('ไม่พบข้อความใน PDF ลองใช้ไฟล์ที่คมชัดขึ้น');
+    document.getElementById('scanned-words-input').value = extracted;
+    review.hidden = false;
+    setPdfScanStatus('อ่าน PDF ครบ ' + pdf.numPages + ' หน้าแล้ว กรุณาตรวจสอบและลบข้อความที่ไม่ใช่คำศัพท์ก่อนบันทึก');
+    review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (error) {
+    setPdfScanStatus(error.message || 'อ่านไฟล์ PDF ไม่สำเร็จ', true);
+  } finally {
+    button.disabled = !selectedVocabularyPdf;
+  }
+}
+
+function setPdfScanStatus(message, isError = false) {
+  const status = document.getElementById('pdf-scan-status');
   status.textContent = message;
   status.classList.toggle('error', isError);
 }
