@@ -186,6 +186,27 @@
             </div>
         </section>
 
+        <section class="image-scan-panel pdf-scan-panel" aria-labelledby="pdf-scan-title">
+            <div class="image-scan-heading">
+                <div class="scan-icon">PDF</div>
+                <div>
+                    <h3 id="pdf-scan-title">นำเข้าคำศัพท์จากไฟล์ PDF</h3>
+                    <p>รองรับไฟล์ PDF จาก GoodNotes ทั้งข้อความพิมพ์และลายมือที่เขียนบนหน้าเอกสาร</p>
+                </div>
+            </div>
+            <label class="image-upload-dropzone" for="vocabulary-pdf-input">
+                <span class="upload-symbol">＋</span>
+                <strong>เลือกไฟล์ PDF จากอุปกรณ์</strong>
+                <span>แนะนำไฟล์ไม่เกิน 25 MB และไม่เกิน 15 หน้า</span>
+                <input id="vocabulary-pdf-input" type="file" accept="application/pdf,.pdf">
+            </label>
+            <div id="pdf-file-info" class="pdf-file-info" hidden></div>
+            <div class="scan-controls">
+                <button type="button" class="secondary-button" id="scan-pdf-button" disabled>✦ อ่านคำศัพท์จาก PDF</button>
+                <span id="pdf-scan-status" class="scan-status" role="status" aria-live="polite"></span>
+            </div>
+        </section>
+
         <div class="vocabulary-heading">
             <h3>คำศัพท์ในโปรเจกต์นี้</h3>
             <span id="vocabulary-count">0 คำ</span>
@@ -226,6 +247,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="script.js"></script>
 </body>
