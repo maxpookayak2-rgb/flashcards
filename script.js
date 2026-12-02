@@ -611,16 +611,49 @@ function setScanStatus(message, isError = false) {
 
 // ---------------- Translation ----------------
 async function translateEnglishToThai(word) {
-  const url = 'https://api.mymemory.translated.net/get?q=' +
-    encodeURIComponent(word) + '&langpair=en|th';
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('บริการแปลภาษาไม่พร้อมใช้งาน กรุณากรอกคำแปลเองแล้วลองอีกครั้ง');
-  const data = await response.json();
-  const translated = data?.responseData?.translatedText?.trim();
-  if (!translated || data.responseStatus !== 200 || translated.toLowerCase() === word.toLowerCase()) {
-    throw new Error('แปลคำนี้ไม่สำเร็จ กรุณากรอกคำแปลด้วยตนเอง');
+  const cleanWord = word.trim();
+  if (!cleanWord) throw new Error('ไม่มีคำศัพท์ให้แปล');
+
+  // ลอง MyMemory ก่อน แล้วใช้ Google Translate endpoint เป็นตัวสำรอง
+  const providers = [
+    async () => {
+      const url = 'https://api.mymemory.translated.net/get?q=' +
+        encodeURIComponent(cleanWord) + '&langpair=en|th';
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('MyMemory unavailable');
+      const data = await response.json();
+      const translated = data?.responseData?.translatedText?.trim();
+      if (data.responseStatus !== 200 || !translated ||
+          translated.toLowerCase() === cleanWord.toLowerCase()) {
+        throw new Error('MyMemory could not translate this word');
+      }
+      return translated;
+    },
+    async () => {
+      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=th&dt=t&q=' +
+        encodeURIComponent(cleanWord);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Google Translate unavailable');
+      const data = await response.json();
+      const translated = Array.isArray(data?.[0])
+        ? data[0].map(part => part?.[0] || '').join('').trim()
+        : '';
+      if (!translated || translated.toLowerCase() === cleanWord.toLowerCase()) {
+        throw new Error('Google Translate could not translate this word');
+      }
+      return translated;
+    }
+  ];
+
+  let lastError;
+  for (const provider of providers) {
+    try {
+      return await provider();
+    } catch (error) {
+      lastError = error;
+    }
   }
-  return translated;
+  throw new Error('แปลคำว่า "' + cleanWord + '" ไม่สำเร็จในขณะนี้ กรุณากรอกคำแปลเองแล้วลองอีกครั้ง');
 }
 
 // ---------------- Flashcard Study ----------------
@@ -634,33 +667,66 @@ function shuffleCards(cards) {
 }
 
 async function startFlashcardStudy() {
-  if (!currentProject) return;
-  const { data, error } = await supabaseClient
-    .from('flashcards')
-    .select('id, word, translation')
-    .eq('project_id', currentProject.id);
-  if (error) {
-    setMessage('flashcard-message', 'โหลดคำศัพท์เพื่อทบทวนไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+  const button = document.getElementById('start-study-button');
+  const status = document.getElementById('study-status');
+  if (!currentProject) {
+    status.textContent = 'ไม่พบโปรเจกต์ กรุณากลับไปเลือกโปรเจกต์อีกครั้ง';
+    status.classList.add('error');
     return;
   }
-  if (!data?.length) {
-    setMessage('flashcard-message', 'เพิ่มคำศัพท์ก่อนเริ่มทบทวนครับ', 'error');
-    return;
+
+  button.disabled = true;
+  button.textContent = 'กำลังเตรียม Flash card...';
+  status.textContent = 'กำลังโหลดคำศัพท์ในโปรเจกต์';
+  status.classList.remove('error');
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('flashcards')
+      .select('id, word, translation')
+      .eq('project_id', currentProject.id);
+
+    if (error) throw error;
+    if (!data?.length) {
+      status.textContent = 'โปรเจกต์นี้ยังไม่มีคำศัพท์ กรุณาเพิ่มคำศัพท์ก่อน';
+      status.classList.add('error');
+      return;
+    }
+
+    // เติมคำแปลให้อัตโนมัติสำหรับคำศัพท์เก่าที่เคยบันทึกไว้โดยไม่มีคำแปล
+    const missingTranslations = data.filter(card => !card.translation?.trim());
+    for (let i = 0; i < missingTranslations.length; i++) {
+      const card = missingTranslations[i];
+      status.textContent = 'กำลังแปลคำศัพท์ที่ยังไม่มีคำแปล ' + (i + 1) + ' / ' + missingTranslations.length;
+      const translation = await translateEnglishToThai(card.word);
+      const { error: updateError } = await supabaseClient
+        .from('flashcards')
+        .update({ translation })
+        .eq('id', card.id)
+        .eq('project_id', currentProject.id);
+      if (updateError) throw updateError;
+      card.translation = translation;
+    }
+
+    studyQueue = shuffleCards(data);
+    studyTotal = data.length;
+    studyFlipped = false;
+    const restartButton = document.getElementById('study-restart-button');
+    if (restartButton) restartButton.hidden = true;
+    document.getElementById('study-card').disabled = false;
+    document.getElementById('study-launch-panel').hidden = true;
+    document.getElementById('project-vocabulary-area').hidden = true;
+    document.getElementById('study-panel').hidden = false;
+    status.textContent = '';
+    renderStudyCard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (error) {
+    status.textContent = 'เริ่มเล่นไม่สำเร็จ: ' + explainDatabaseError(error);
+    status.classList.add('error');
+  } finally {
+    button.disabled = false;
+    button.textContent = '▶ เริ่มเล่น Flash card';
   }
-  if (data.some(card => !card.translation?.trim())) {
-    setMessage('flashcard-message', 'มีคำศัพท์ที่ยังไม่มีคำแปล กรุณาแก้ไขคำศัพท์เหล่านั้นก่อน', 'error');
-    return;
-  }
-  studyQueue = shuffleCards(data);
-  studyTotal = data.length;
-  const restartButton = document.getElementById('study-restart-button');
-  if (restartButton) restartButton.hidden = true;
-  document.getElementById('study-card').disabled = false;
-  document.getElementById('study-launch-panel').hidden = true;
-  document.getElementById('project-vocabulary-area').hidden = true;
-  document.getElementById('study-panel').hidden = false;
-  renderStudyCard();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderStudyCard() {
