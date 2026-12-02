@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section id="auth-screen" class="auth-screen">
-    <div class="auth-card">
+<section id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button type="button" id="close-auth-button" class="auth-close-button" aria-label="ปิดหน้าต่าง">×</button>
         <div class="auth-logo">✦</div>
         <p class="auth-eyebrow">MY FLASHCARD SPACE</p>
         <h1 id="auth-title">ยินดีต้อนรับ</h1>
@@ -24,6 +25,52 @@
         <p class="auth-switch" id="auth-switch">ยังไม่มีบัญชีใช่ไหม? <button type="button" id="auth-switch-button">สมัครสมาชิก</button></p>
     </div>
 </section>
+<main id="public-landing" class="public-landing">
+    <nav class="landing-nav">
+        <a class="landing-brand" href="#" aria-label="My Flashcard Space"><span class="brand-mark">✦</span> My Flashcard Space</a>
+        <div class="landing-nav-actions">
+            <button type="button" class="nav-login-button" id="open-login-button">เข้าสู่ระบบ</button>
+            <button type="button" class="nav-signup-button" id="open-signup-button">เริ่มต้นใช้งาน</button>
+        </div>
+    </nav>
+    <section class="landing-hero">
+        <div class="hero-copy">
+            <p class="dashboard-eyebrow">YOUR PERSONAL LEARNING SPACE</p>
+            <h1>สร้างแฟลชการ์ด<br><span>ในแบบของคุณ</span></h1>
+            <p class="hero-description">รวบรวมคำศัพท์ จัดหมวดหมู่เป็นโปรเจกต์ และกลับมาทบทวนได้ทุกเมื่อ ในพื้นที่เรียนรู้ส่วนตัวของคุณ</p>
+            <div class="hero-actions">
+                <button type="button" class="primary-button hero-primary" id="hero-start-button">สร้างโปรเจกต์แรกของฉัน <span>→</span></button>
+                <span class="hero-note"><icon-placeholder>ใช้ฟรี · ข้อมูลแยกตามบัญชี</icon-placeholder></span>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="floating-card card-backdrop-one"></div>
+            <div class="floating-card card-backdrop-two"></div>
+            <div class="preview-flashcard">
+                <span class="preview-label">YOUR FLASHCARD</span>
+                <span class="preview-word">Serendipity</span>
+                <span class="preview-divider"></span>
+                <span class="preview-meaning">การพบสิ่งดี ๆ โดยบังเอิญ</span>
+                <span class="preview-hint">ตัวอย่างแฟลชการ์ด</span>
+            </div>
+            <div class="floating-chip">✦ My vocabulary</div>
+        </div>
+    </section>
+    <section class="landing-features">
+        <div class="feature-heading"><p class="dashboard-eyebrow">SIMPLE & PERSONAL</p><h2>ทุกคำศัพท์ เริ่มต้นจากคุณ</h2><p>เครื่องมือเรียบง่ายสำหรับจัดเก็บและเรียนรู้คำศัพท์</p></div>
+        <div class="feature-grid">
+            <article class="feature-card"><span class="feature-icon">▤</span><h3>แยกเป็นโปรเจกต์</h3><p>จัดคำศัพท์ตามวิชา หัวข้อ หรือเป้าหมายการเรียนรู้</p></article>
+            <article class="feature-card"><span class="feature-icon">✎</span><h3>เพิ่มคำศัพท์ได้ง่าย</h3><p>พิมพ์คำศัพท์และเพิ่มคำแปลของคุณได้ตามต้องการ</p></article>
+            <article class="feature-card"><span class="feature-icon">♧</span><h3>พื้นที่ส่วนตัว</h3><p>เข้าสู่ระบบเพื่อเก็บข้อมูลและกลับมาใช้งานได้ทุกที่</p></article>
+        </div>
+    </section>
+    <section class="landing-preview">
+        <div><p class="dashboard-eyebrow">YOUR WORKSPACE</p><h2>เริ่มต้นจัดระเบียบการเรียนรู้</h2><p>สร้างโปรเจกต์ของคุณและรวบรวมคำศัพท์ไว้ในที่เดียว</p></div>
+        <div class="preview-project"><span class="project-card-icon">▤</span><strong>My English Words</strong><span>ตัวอย่างโปรเจกต์</span><button type="button" id="preview-project-button">เข้าสู่ระบบเพื่อสร้างโปรเจกต์ →</button></div>
+    </section>
+    <footer class="landing-footer">My Flashcard Space · Your words, your way.</footer>
+</main>
+
 
 <main class="container" id="app-container" style="display:none;">
     <div class="account-bar">
