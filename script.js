@@ -8,6 +8,9 @@ let currentUser = null;
 let currentProject = null;
 let editingCardId = null;
 let projects = [];
+let studyQueue = [];
+let studyTotal = 0;
+let studyFlipped = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
@@ -41,6 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('flashcard-form').addEventListener('submit', saveFlashcard);
   document.getElementById('cancel-edit-button').addEventListener('click', resetFlashcardForm);
   document.getElementById('delete-project-button').addEventListener('click', deleteCurrentProject);
+  document.getElementById('start-study-button').addEventListener('click', startFlashcardStudy);
+  document.getElementById('study-card').addEventListener('click', flipStudyCard);
+  document.getElementById('study-wrong-button').addEventListener('click', () => answerStudyCard(false));
+  document.getElementById('study-right-button').addEventListener('click', () => answerStudyCard(true));
+  document.getElementById('exit-study-button').addEventListener('click', exitFlashcardStudy);
 
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
@@ -288,6 +296,9 @@ async function createProject(event) {
 async function openProject(project) {
   currentProject = project;
   editingCardId = null;
+  document.getElementById('study-panel').hidden = true;
+  document.getElementById('project-vocabulary-area').hidden = false;
+  document.getElementById('study-launch-panel').hidden = false;
   document.getElementById('projects-view').hidden = true;
   document.getElementById('project-detail-view').hidden = false;
   document.getElementById('current-project-title').textContent = project.title;
@@ -400,10 +411,16 @@ async function saveFlashcard(event) {
   button.textContent = wasEditing ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...';
 
   try {
+    let finalTranslation = translation;
+    if (!finalTranslation) {
+      setMessage('flashcard-message', 'กำลังแปลคำศัพท์เป็นภาษาไทย...');
+      finalTranslation = await translateEnglishToThai(word);
+    }
+
     let result;
     if (editingCardId) {
       result = await supabaseClient.from('flashcards')
-        .update({ word, translation })
+        .update({ word, translation: finalTranslation })
         .eq('id', editingCardId)
         .eq('project_id', currentProject.id);
     } else {
@@ -411,13 +428,13 @@ async function saveFlashcard(event) {
         user_id: currentUser.id,
         project_id: currentProject.id,
         word,
-        translation
+        translation: finalTranslation
       });
     }
     if (result.error) throw result.error;
 
     resetFlashcardForm();
-    setMessage('flashcard-message', wasEditing ? 'แก้ไขคำศัพท์แล้ว' : 'บันทึกคำศัพท์แล้ว', 'success');
+    setMessage('flashcard-message', wasEditing ? 'แก้ไขคำศัพท์แล้ว' : 'บันทึกคำศัพท์และคำแปลแล้ว', 'success');
     await loadFlashcards();
   } catch (error) {
     setMessage('flashcard-message', 'บันทึกไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
@@ -459,6 +476,131 @@ async function deleteFlashcard(cardData) {
   if (editingCardId === cardData.id) resetFlashcardForm();
   await loadFlashcards();
   setMessage('flashcard-message', 'ลบคำศัพท์แล้ว', 'success');
+}
+
+// ---------------- Translation ----------------
+async function translateEnglishToThai(word) {
+  const url = 'https://api.mymemory.translated.net/get?q=' +
+    encodeURIComponent(word) + '&langpair=en|th';
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('บริการแปลภาษาไม่พร้อมใช้งาน กรุณากรอกคำแปลเองแล้วลองอีกครั้ง');
+  const data = await response.json();
+  const translated = data?.responseData?.translatedText?.trim();
+  if (!translated || data.responseStatus !== 200 || translated.toLowerCase() === word.toLowerCase()) {
+    throw new Error('แปลคำนี้ไม่สำเร็จ กรุณากรอกคำแปลด้วยตนเอง');
+  }
+  return translated;
+}
+
+// ---------------- Flashcard Study ----------------
+function shuffleCards(cards) {
+  const shuffled = [...cards];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+async function startFlashcardStudy() {
+  if (!currentProject) return;
+  const { data, error } = await supabaseClient
+    .from('flashcards')
+    .select('id, word, translation')
+    .eq('project_id', currentProject.id);
+  if (error) {
+    setMessage('flashcard-message', 'โหลดคำศัพท์เพื่อทบทวนไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    return;
+  }
+  if (!data?.length) {
+    setMessage('flashcard-message', 'เพิ่มคำศัพท์ก่อนเริ่มทบทวนครับ', 'error');
+    return;
+  }
+  if (data.some(card => !card.translation?.trim())) {
+    setMessage('flashcard-message', 'มีคำศัพท์ที่ยังไม่มีคำแปล กรุณาแก้ไขคำศัพท์เหล่านั้นก่อน', 'error');
+    return;
+  }
+  studyQueue = shuffleCards(data);
+  studyTotal = data.length;
+  document.getElementById('study-launch-panel').hidden = true;
+  document.getElementById('project-vocabulary-area').hidden = true;
+  document.getElementById('study-panel').hidden = false;
+  renderStudyCard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderStudyCard() {
+  const cardElement = document.getElementById('study-card');
+  const actions = document.getElementById('study-actions');
+  if (!studyQueue.length) {
+    showStudyCompletion();
+    return;
+  }
+  studyFlipped = false;
+  const card = studyQueue[0];
+  document.getElementById('study-card-label').textContent = 'WORD';
+  document.getElementById('study-card-word').textContent = card.word;
+  document.getElementById('study-card-hint').textContent = 'แตะการ์ดเพื่อดูคำแปล';
+  document.getElementById('study-progress').textContent = (studyTotal - studyQueue.length + 1) + ' / ' + studyTotal;
+  document.getElementById('study-remaining').textContent = 'เหลืออีก ' + studyQueue.length + ' คำในรอบนี้';
+  document.getElementById('study-progress-fill').style.width =
+    ((studyTotal - studyQueue.length) / studyTotal * 100) + '%';
+  actions.hidden = true;
+  cardElement.classList.remove('is-flipped');
+}
+
+function flipStudyCard() {
+  if (!studyQueue.length) return;
+  const card = studyQueue[0];
+  studyFlipped = !studyFlipped;
+  document.getElementById('study-card-label').textContent = studyFlipped ? 'MEANING' : 'WORD';
+  document.getElementById('study-card-word').textContent = studyFlipped ? card.translation : card.word;
+  document.getElementById('study-card-hint').textContent = studyFlipped ? 'เลือกว่าคุณจำคำนี้ได้หรือไม่' : 'แตะการ์ดเพื่อดูคำแปล';
+  document.getElementById('study-actions').hidden = !studyFlipped;
+  document.getElementById('study-card').classList.toggle('is-flipped', studyFlipped);
+}
+
+function answerStudyCard(knewIt) {
+  if (!studyFlipped || !studyQueue.length) return;
+  const current = studyQueue.shift();
+  if (!knewIt) studyQueue.push(current);
+  renderStudyCard();
+}
+
+function showStudyCompletion() {
+  document.getElementById('study-card-label').textContent = 'COMPLETED';
+  document.getElementById('study-card-word').textContent = 'เก่งมาก!';
+  document.getElementById('study-card-hint').textContent = 'ทบทวนครบทุกคำแล้ว';
+  document.getElementById('study-progress').textContent = studyTotal + ' / ' + studyTotal;
+  document.getElementById('study-remaining').textContent = 'คุณจำคำศัพท์ในโปรเจกต์นี้ได้ครบแล้ว';
+  document.getElementById('study-progress-fill').style.width = '100%';
+  document.getElementById('study-actions').hidden = true;
+  const card = document.getElementById('study-card');
+  card.disabled = true;
+  const oldButton = document.getElementById('study-restart-button');
+  if (!oldButton) {
+    const restart = document.createElement('button');
+    restart.type = 'button';
+    restart.id = 'study-restart-button';
+    restart.className = 'primary-button study-restart-button';
+    restart.textContent = '↻ ทบทวนอีกครั้ง';
+    restart.addEventListener('click', () => {
+      card.disabled = false;
+      startFlashcardStudy();
+    });
+    document.getElementById('study-panel').appendChild(restart);
+  }
+  document.getElementById('study-restart-button').hidden = false;
+}
+
+function exitFlashcardStudy() {
+  studyQueue = [];
+  document.getElementById('study-panel').hidden = true;
+  document.getElementById('project-vocabulary-area').hidden = false;
+  document.getElementById('study-launch-panel').hidden = false;
+  document.getElementById('study-card').disabled = false;
+  const restart = document.getElementById('study-restart-button');
+  if (restart) restart.hidden = true;
 }
 
 // ---------------- Helpers ----------------
