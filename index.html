@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maxandcheese Flashcard Website (AWL)</title>
+    <title>My Flashcard Projects</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -31,74 +31,19 @@
         <span>เข้าสู่ระบบแล้ว: <strong id="user-email"></strong></span>
         <button type="button" id="logout-button" class="logout-button">ออกจากระบบ</button>
     </div>
-    <h1>Maxandcheese Flashcard Website (AWL)</h1>
-    <div class="subtitle" id="subtitle">เลือกหมวดหมู่คำศัพท์ที่ต้องการจำ</div>
 
-    <!-- หน้าเลือกโหมด -->
-    <div id="mode-screen" class="mode-selection">
-        <h2>เลือกโหมดที่ต้องการเล่น</h2>
-        <div class="mode-choice-grid">
-            <button class="mode-choice meaning-choice" onclick="chooseMode('meaning')">
-                <span class="mode-choice-icon"></span>
-                <strong>Meaning Mode</strong>
-                <span>ฝึกจำความหมายภาษาไทย</span>
-            </button>
-            <button class="mode-choice synonyms-choice" onclick="chooseMode('synonyms')">
-                <span class="mode-choice-icon"></span>
-                <strong>Synonyms Mode</strong>
-                <span>ฝึกจำคำที่เกี่ยวข้อง / Word Family</span>
-            </button>
-        </div>
-    </div>
+    <header class="dashboard-header">
+        <p class="dashboard-eyebrow">MY WORKSPACE</p>
+        <h1>My Flashcard Projects</h1>
+        <p class="subtitle">พื้นที่สำหรับสร้างและจัดการแฟลชการ์ดของคุณ</p>
+    </header>
 
-    <!-- หน้าเลือกหมวดคำศัพท์ -->
-    <div id="selection-screen" class="set-selection" style="display:none;">
-        <button class="btn-back" onclick="backToModes()">⬅ กลับไปเลือกโหมด</button>
-        <h2 id="selected-mode-title">เลือกหมวดหมู่คำศัพท์</h2>
-        <button class="btn-set" onclick="startCategory('awl11')"><span>AWL 11</span><span id="count-awl11" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl12')"><span>AWL 12</span><span id="count-awl12" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl13')"><span>AWL 13</span><span id="count-awl13" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl14')"><span>AWL 14</span><span id="count-awl14" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl15')"><span>AWL 15</span><span id="count-awl15" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl16')"><span>AWL 16</span><span id="count-awl16" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl17')"><span>AWL 17</span><span id="count-awl17" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl18')"><span>AWL 18</span><span id="count-awl18" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl19')"><span>AWL 19</span><span id="count-awl19" class="set-count">15 คำ</span></button>
-        <button class="btn-set" onclick="startCategory('awl20')"><span>AWL 20</span><span id="count-awl20" class="set-count">15 คำ</span></button>
-        <button class="btn-set all-set" onclick="startCategory('all')"><span> จำทั้งหมด (AWL 11–20)</span><span id="count-all" class="set-count">150 คำ</span></button>
-    </div>
-
-    <!-- หน้าฝึกคำศัพท์ของโหมดที่เลือก -->
-    <div id="flashcard-app" style="display:none;width:100%;">
-        <div class="menu-bar">
-            <button class="btn-back" onclick="backToCategories()">⬅ เลือกหมวด</button>
-            <div class="stats" id="overall-stats"></div>
-        </div>
-        <h2 id="active-mode-heading" class="active-mode-heading"></h2>
-        <div class="card-container" onclick="toggleFlip()">
-            <div class="card">
-                <div class="card-face card-front" id="card-front">
-                    <div class="card-word" id="card-word">Loading...</div>
-                    <div class="card-hint" id="card-hint">แตะเพื่อดูคำตอบ</div>
-                </div>
-                <div class="card-face card-back" id="card-back" style="display:none;">
-                    <div class="card-word" id="card-answer">Loading...</div>
-                    <div class="card-hint">แตะเพื่อกลับ</div>
-                </div>
-            </div>
-        </div>
-        <div class="buttons">
-            <button class="btn btn-wrong" onclick="answerCard(false)">❌ จำไม่ได้</button>
-            <button class="btn btn-right" onclick="answerCard(true)">✔️ จำได้</button>
-        </div>
-    </div>
-
-    <!-- หน้าแสดงผลเมื่อเคลียร์ครบ -->
-    <div id="completion-screen" class="completion-screen" style="display: none;">
-        <h2>🎉 ยอดเยี่ยมมาก!</h2>
-        <p>คุณฝึกฝนคำศัพท์หมวดนี้จนครบทุกคำเรียบร้อยแล้ว</p>
-        <button class="btn-restart" onclick="restartSet()">เล่นหมวดนี้อีกครั้ง</button><button class="btn-back" onclick="backToCategories()">เลือกหมวดอื่น</button>
-    </div>
+    <section class="empty-projects" aria-labelledby="projects-title">
+        <div class="empty-projects-icon" aria-hidden="true">✦</div>
+        <h2 id="projects-title">โปรเจกต์ของฉัน</h2>
+        <p>ที่นี่จะเป็นพื้นที่เก็บชุดแฟลชการ์ดที่คุณสร้างขึ้นเอง</p>
+        <p class="setup-note">เราจะเพิ่มระบบสร้างโปรเจกต์และบันทึกคำศัพท์ในขั้นตอนถัดไป</p>
+    </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
