@@ -13,7 +13,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
   document.getElementById('auth-switch-button').addEventListener('click', toggleAuthMode);
   document.getElementById('logout-button').addEventListener('click', handleLogout);
-  document.getElementById('create-project-button').addEventListener('click', createProject);
+  document.getElementById('create-project-button').addEventListener('click', openProjectModal);
+  document.getElementById('project-form').addEventListener('submit', createProject);
+  document.getElementById('close-project-modal').addEventListener('click', closeProjectModal);
+  document.getElementById('cancel-project-modal').addEventListener('click', closeProjectModal);
+  document.getElementById('project-modal').addEventListener('click', (event) => {
+    if (event.target.id === 'project-modal') closeProjectModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeProjectModal();
+  });
   document.getElementById('back-to-projects').addEventListener('click', showProjectsView);
   document.getElementById('flashcard-form').addEventListener('submit', saveFlashcard);
   document.getElementById('cancel-edit-button').addEventListener('click', resetFlashcardForm);
@@ -176,21 +185,48 @@ function renderProjects(items) {
   });
 }
 
-async function createProject() {
+function openProjectModal() {
+  const modal = document.getElementById('project-modal');
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  document.getElementById('project-form').reset();
+  setProjectModalMessage('');
+  setTimeout(() => document.getElementById('project-name-input').focus(), 30);
+}
+
+function closeProjectModal() {
+  const modal = document.getElementById('project-modal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  document.getElementById('create-project-button').focus();
+}
+
+function setProjectModalMessage(message, type = '') {
+  const element = document.getElementById('project-modal-message');
+  element.textContent = message;
+  element.className = 'modal-message' + (type ? ' ' + type : '');
+}
+
+async function createProject(event) {
+  event.preventDefault();
   if (!currentUser) return;
-  const title = prompt('ตั้งชื่อโปรเจกต์ของคุณ');
-  if (title === null) return;
-  const cleanTitle = title.trim();
+
+  const titleInput = document.getElementById('project-name-input');
+  const descriptionInput = document.getElementById('project-description-input');
+  const cleanTitle = titleInput.value.trim();
+  const description = descriptionInput.value.trim();
+  const button = document.getElementById('submit-project-button');
+
   if (!cleanTitle) {
-    setMessage('projects-message', 'กรุณากรอกชื่อโปรเจกต์', 'error');
+    setProjectModalMessage('กรุณากรอกชื่อโปรเจกต์', 'error');
+    titleInput.focus();
     return;
   }
-  if (cleanTitle.length > 80) {
-    setMessage('projects-message', 'ชื่อโปรเจกต์ต้องไม่เกิน 80 ตัวอักษร', 'error');
-    return;
-  }
-  const descriptionInput = prompt('คำอธิบายโปรเจกต์ (ไม่บังคับ)') ;
-  const description = descriptionInput === null ? '' : descriptionInput.trim();
+
+  button.disabled = true;
+  button.textContent = 'กำลังสร้าง...';
+  setProjectModalMessage('');
 
   const { error } = await supabaseClient.from('flashcard_projects').insert({
     user_id: currentUser.id,
@@ -199,11 +235,17 @@ async function createProject() {
   });
 
   if (error) {
-    setMessage('projects-message', 'สร้างโปรเจกต์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    setProjectModalMessage('สร้างโปรเจกต์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    button.disabled = false;
+    button.textContent = 'สร้างโปรเจกต์';
     return;
   }
+
+  closeProjectModal();
   setMessage('projects-message', 'สร้างโปรเจกต์เรียบร้อยแล้ว', 'success');
   await loadProjects();
+  button.disabled = false;
+  button.textContent = 'สร้างโปรเจกต์';
 }
 
 async function openProject(project) {
