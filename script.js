@@ -42,6 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('back-to-projects').addEventListener('click', showProjectsView);
   document.getElementById('flashcard-form').addEventListener('submit', saveFlashcard);
+  document.getElementById('vocabulary-image-input').addEventListener('change', handleScanImageSelected);
+  document.getElementById('scan-image-button').addEventListener('click', scanVocabularyImage);
+  document.getElementById('save-scanned-words-button').addEventListener('click', saveScannedVocabulary);
   document.getElementById('cancel-edit-button').addEventListener('click', resetFlashcardForm);
   document.getElementById('delete-project-button').addEventListener('click', deleteCurrentProject);
   document.getElementById('start-study-button').addEventListener('click', startFlashcardStudy);
@@ -476,6 +479,134 @@ async function deleteFlashcard(cardData) {
   if (editingCardId === cardData.id) resetFlashcardForm();
   await loadFlashcards();
   setMessage('flashcard-message', 'ลบคำศัพท์แล้ว', 'success');
+}
+
+// ---------------- Image OCR vocabulary import ----------------
+let selectedVocabularyImage = null;
+let scanImageObjectUrl = null;
+
+function handleScanImageSelected(event) {
+  const file = event.target.files?.[0];
+  const scanButton = document.getElementById('scan-image-button');
+  const preview = document.getElementById('scan-image-preview');
+  const review = document.getElementById('scan-review-area');
+  document.getElementById('scan-status').textContent = '';
+  review.hidden = true;
+  if (!file) {
+    selectedVocabularyImage = null;
+    scanButton.disabled = true;
+    preview.hidden = true;
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    setScanStatus('กรุณาเลือกไฟล์รูปภาพ', true);
+    event.target.value = '';
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    setScanStatus('รูปภาพมีขนาดใหญ่เกินไป กรุณาเลือกไฟล์ไม่เกิน 12 MB', true);
+    event.target.value = '';
+    return;
+  }
+  selectedVocabularyImage = file;
+  if (scanImageObjectUrl) URL.revokeObjectURL(scanImageObjectUrl);
+  scanImageObjectUrl = URL.createObjectURL(file);
+  preview.src = scanImageObjectUrl;
+  preview.hidden = false;
+  scanButton.disabled = false;
+  setScanStatus('เลือกรูปภาพแล้ว พร้อมสแกน');
+}
+
+async function scanVocabularyImage() {
+  if (!selectedVocabularyImage) return;
+  const button = document.getElementById('scan-image-button');
+  const review = document.getElementById('scan-review-area');
+  button.disabled = true;
+  review.hidden = true;
+  try {
+    if (!window.Tesseract) throw new Error('โหลดระบบอ่านข้อความไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
+    setScanStatus('กำลังเตรียมระบบอ่านข้อความ...');
+    const result = await Tesseract.recognize(selectedVocabularyImage, 'eng', {
+      logger: info => {
+        if (info.status === 'recognizing text') {
+          setScanStatus('กำลังอ่านข้อความจากรูปภาพ ' + Math.round((info.progress || 0) * 100) + '%');
+        } else if (info.status) {
+          setScanStatus('กำลัง' + info.status + '...');
+        }
+      }
+    });
+    const extracted = (result.data.text || '')
+      .split(/\r?\n/)
+      .map(line => line.replace(/^\s*[-*•\d.)]+\s*/, '').trim())
+      .filter(line => line.length > 0)
+      .join('\n');
+    if (!extracted) throw new Error('ไม่พบข้อความในรูป ลองใช้รูปที่ชัดขึ้นและมีแสงเพียงพอ');
+    document.getElementById('scanned-words-input').value = extracted;
+    review.hidden = false;
+    setScanStatus('สแกนเสร็จแล้ว กรุณาตรวจสอบข้อความก่อนบันทึก');
+    review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (error) {
+    setScanStatus(error.message || 'สแกนรูปภาพไม่สำเร็จ', true);
+  } finally {
+    button.disabled = !selectedVocabularyImage;
+  }
+}
+
+async function saveScannedVocabulary() {
+  if (!currentProject || !currentUser) return;
+  const input = document.getElementById('scanned-words-input');
+  const words = [...new Set(input.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
+  if (!words.length) {
+    setScanStatus('ไม่พบคำศัพท์ กรุณาตรวจสอบข้อความที่สแกน', true);
+    return;
+  }
+  if (words.some(word => word.length > 120)) {
+    setScanStatus('มีบางบรรทัดยาวเกิน 120 ตัวอักษร กรุณาแยกให้เป็นคำศัพท์สั้น ๆ', true);
+    return;
+  }
+  const button = document.getElementById('save-scanned-words-button');
+  button.disabled = true;
+  let saved = 0;
+  const failed = [];
+  try {
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i];
+      setScanStatus('กำลังแปลและบันทึก ' + (i + 1) + ' / ' + words.length + ': ' + word);
+      try {
+        const translation = await translateEnglishToThai(word);
+        const { error } = await supabaseClient.from('flashcards').insert({
+          user_id: currentUser.id,
+          project_id: currentProject.id,
+          word,
+          translation
+        });
+        if (error) throw error;
+        saved++;
+      } catch (error) {
+        failed.push(word + ' (' + (error.message || 'บันทึกไม่สำเร็จ') + ')');
+      }
+    }
+    await loadFlashcards();
+    if (failed.length) {
+      setScanStatus('บันทึกสำเร็จ ' + saved + ' คำ แต่ไม่สำเร็จ ' + failed.length + ' คำ: ' + failed.join(', '), true);
+    } else {
+      setScanStatus('บันทึกคำศัพท์และคำแปลสำเร็จทั้งหมด ' + saved + ' คำ');
+      input.value = '';
+      document.getElementById('scan-review-area').hidden = true;
+      document.getElementById('vocabulary-image-input').value = '';
+      selectedVocabularyImage = null;
+      document.getElementById('scan-image-preview').hidden = true;
+      button.disabled = false;
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function setScanStatus(message, isError = false) {
+  const status = document.getElementById('scan-status');
+  status.textContent = message;
+  status.classList.toggle('error', isError);
 }
 
 // ---------------- Translation ----------------
