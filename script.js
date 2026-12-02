@@ -447,7 +447,8 @@ async function saveFlashcard(event) {
         .eq('project_id', currentProject.id);
       if (result.error) throw result.error;
     } else {
-      const cardsToInsert = [];
+      // Save each vocabulary word as its own database row / flashcard.
+      // This gives every word an independent card ID and study entry.
       for (let index = 0; index < words.length; index++) {
         const word = words[index];
         let wordTranslation = translation;
@@ -457,16 +458,15 @@ async function saveFlashcard(event) {
             : 'กำลังแปลคำศัพท์เป็นภาษาไทย...');
           wordTranslation = await translateEnglishToThai(word);
         }
-        cardsToInsert.push({
+
+        const { error } = await supabaseClient.from('flashcards').insert({
           user_id: currentUser.id,
           project_id: currentProject.id,
           word,
           translation: wordTranslation
         });
+        if (error) throw error;
       }
-
-      const result = await supabaseClient.from('flashcards').insert(cardsToInsert);
-      if (result.error) throw result.error;
     }
 
     resetFlashcardForm();
