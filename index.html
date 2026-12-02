@@ -112,6 +112,33 @@
             <p id="current-project-description"></p>
         </div>
 
+        <section class="study-launch-panel" id="study-launch-panel">
+            <div>
+                <h3>พร้อมทบทวนคำศัพท์หรือยัง?</h3>
+                <p>สุ่มการ์ดทีละคำ แตะเพื่อดูคำแปล แล้วเลือกว่าจำได้หรือยัง</p>
+            </div>
+            <button type="button" class="primary-button" id="start-study-button">▶ เริ่มทบทวน</button>
+        </section>
+
+        <section class="study-panel" id="study-panel" hidden>
+            <div class="study-topbar">
+                <button type="button" class="text-button" id="exit-study-button">← กลับไปหน้าคำศัพท์</button>
+                <span id="study-progress" class="study-progress">1 / 1</span>
+            </div>
+            <div class="study-progress-track"><div id="study-progress-fill"></div></div>
+            <p id="study-remaining" class="study-remaining"></p>
+            <button type="button" class="study-card" id="study-card" aria-label="แตะเพื่อพลิกการ์ด">
+                <span class="study-card-label" id="study-card-label">WORD</span>
+                <span class="study-card-word" id="study-card-word"></span>
+                <span class="study-card-hint" id="study-card-hint">แตะการ์ดเพื่อดูคำแปล</span>
+            </button>
+            <div class="study-actions" id="study-actions" hidden>
+                <button type="button" class="study-answer-button study-wrong" id="study-wrong-button">✕ ยังจำไม่ได้</button>
+                <button type="button" class="study-answer-button study-right" id="study-right-button">✓ จำได้แล้ว</button>
+            </div>
+        </section>
+
+        <div id="project-vocabulary-area">
         <div class="add-card-panel">
             <h3>เพิ่มคำศัพท์ใหม่</h3>
             <form id="flashcard-form" class="flashcard-form">
@@ -139,6 +166,7 @@
         <div id="flashcards-empty" class="empty-state compact-empty">
             <h3>ยังไม่มีคำศัพท์</h3>
             <p>เพิ่มคำศัพท์คำแรกจากแบบฟอร์มด้านบน</p>
+        </div>
         </div>
     </section>
 </main>
