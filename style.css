@@ -477,3 +477,61 @@ body { justify-content: flex-start; }
     .small-action-button { flex:1; }
     .add-card-panel { padding:17px; }
 }
+
+
+/* Create project modal */
+body.modal-open { overflow:hidden; }
+.modal-backdrop {
+    position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+    padding:20px; box-sizing:border-box; background:rgba(15,23,42,.48);
+    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+    animation:modalFadeIn .18s ease-out;
+}
+.modal-backdrop[hidden] { display:none !important; }
+.project-modal {
+    position:relative; width:100%; max-width:460px; box-sizing:border-box; padding:34px;
+    border:1px solid rgba(226,232,240,.9); border-radius:24px; background:#fff;
+    box-shadow:0 24px 70px rgba(15,23,42,.22); animation:modalPopIn .22s ease-out;
+}
+.modal-close-button {
+    position:absolute; top:15px; right:17px; width:34px; height:34px; display:grid; place-items:center;
+    border:0; border-radius:10px; background:#f1f5f9; color:#64748b; font-size:1.45rem; cursor:pointer;
+}
+.modal-close-button:hover { background:#e2e8f0; color:#1e293b; }
+.modal-icon {
+    width:48px; height:48px; display:grid; place-items:center; margin-bottom:16px;
+    border-radius:15px; background:#eef2ff; color:var(--primary); font-size:1.5rem;
+}
+.modal-eyebrow { margin:0 0 7px; color:var(--primary); font-size:.7rem; font-weight:800; letter-spacing:.15em; }
+.project-modal h2 { margin:0 0 8px; color:#1e293b; font-size:1.55rem; }
+.modal-description { margin:0 0 24px; color:#64748b; font-size:.92rem; line-height:1.55; }
+.project-modal form { display:flex; flex-direction:column; gap:15px; }
+.modal-field { display:flex; flex-direction:column; gap:8px; }
+.modal-field label { color:#334155; font-size:.9rem; font-weight:700; }
+.modal-field label span { color:#dc2626; }
+.modal-field label small { color:#94a3b8; font-weight:400; }
+.modal-field input, .modal-field textarea {
+    width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #dbe1ea;
+    border-radius:11px; background:#fbfcff; color:#1e293b; font:inherit; resize:vertical;
+    transition:border-color .18s, box-shadow .18s;
+}
+.modal-field input:focus, .modal-field textarea:focus {
+    outline:none; border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,.12); background:#fff;
+}
+.modal-message { min-height:18px; margin:0; color:#dc2626; font-size:.84rem; }
+.modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:2px; }
+.modal-cancel-button {
+    padding:11px 17px; border:1px solid #e2e8f0; border-radius:11px;
+    background:#fff; color:#475569; font:inherit; font-weight:650; cursor:pointer;
+}
+.modal-cancel-button:hover { background:#f8fafc; }
+.modal-actions .primary-button { min-width:140px; }
+.modal-actions .primary-button:disabled { opacity:.6; cursor:wait; }
+@keyframes modalFadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes modalPopIn { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(max-width:520px) {
+    .modal-backdrop { padding:14px; }
+    .project-modal { padding:28px 22px 22px; border-radius:20px; }
+    .modal-actions { flex-direction:column-reverse; }
+    .modal-actions button { width:100%; }
+}
