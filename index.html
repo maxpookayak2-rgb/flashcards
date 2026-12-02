@@ -7,13 +7,12 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <section id="auth-screen" class="auth-screen">
     <div class="auth-card">
         <div class="auth-logo">✦</div>
-        <p class="auth-eyebrow">MAXANDCHEESE VOCABULARY</p>
+        <p class="auth-eyebrow">MY FLASHCARD SPACE</p>
         <h1 id="auth-title">ยินดีต้อนรับ</h1>
-        <p class="auth-description" id="auth-description">เข้าสู่ระบบเพื่อเริ่มฝึกคำศัพท์ของคุณ</p>
+        <p class="auth-description" id="auth-description">เข้าสู่ระบบเพื่อเปิดโปรเจกต์แฟลชการ์ดของคุณ</p>
         <form id="auth-form">
             <label for="auth-email">อีเมล</label>
             <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
@@ -26,25 +25,76 @@
     </div>
 </section>
 
-<div class="container" id="app-container" style="display:none;">
+<main class="container" id="app-container" style="display:none;">
     <div class="account-bar">
         <span>เข้าสู่ระบบแล้ว: <strong id="user-email"></strong></span>
         <button type="button" id="logout-button" class="logout-button">ออกจากระบบ</button>
     </div>
 
-    <header class="dashboard-header">
+    <header class="dashboard-header" id="dashboard-header">
         <p class="dashboard-eyebrow">MY WORKSPACE</p>
         <h1>My Flashcard Projects</h1>
-        <p class="subtitle">พื้นที่สำหรับสร้างและจัดการแฟลชการ์ดของคุณ</p>
+        <p class="subtitle">สร้างโปรเจกต์และเก็บคำศัพท์ในแบบของคุณ</p>
     </header>
 
-    <section class="empty-projects" aria-labelledby="projects-title">
-        <div class="empty-projects-icon" aria-hidden="true">✦</div>
-        <h2 id="projects-title">โปรเจกต์ของฉัน</h2>
-        <p>ที่นี่จะเป็นพื้นที่เก็บชุดแฟลชการ์ดที่คุณสร้างขึ้นเอง</p>
-        <p class="setup-note">เราจะเพิ่มระบบสร้างโปรเจกต์และบันทึกคำศัพท์ในขั้นตอนถัดไป</p>
+    <section id="projects-view" class="workspace-section">
+        <div class="section-heading">
+            <div>
+                <h2>โปรเจกต์ของฉัน</h2>
+                <p>แต่ละโปรเจกต์ใช้เก็บชุดคำศัพท์แยกตามเรื่องที่คุณต้องการ</p>
+            </div>
+            <button type="button" class="primary-button" id="create-project-button">＋ สร้างโปรเจกต์</button>
+        </div>
+        <p id="projects-message" class="inline-message" role="status"></p>
+        <div id="projects-list" class="projects-grid"></div>
+        <div id="projects-empty" class="empty-state">
+            <div class="empty-state-icon">✦</div>
+            <h3>ยังไม่มีโปรเจกต์</h3>
+            <p>เริ่มต้นด้วยการสร้างโปรเจกต์แรกของคุณ</p>
+        </div>
     </section>
-</div>
+
+    <section id="project-detail-view" class="workspace-section" hidden>
+        <div class="detail-topbar">
+            <button type="button" class="text-button" id="back-to-projects">← โปรเจกต์ทั้งหมด</button>
+            <button type="button" class="danger-text-button" id="delete-project-button">ลบโปรเจกต์</button>
+        </div>
+        <div class="project-title-block">
+            <p class="dashboard-eyebrow">FLASHCARD PROJECT</p>
+            <h2 id="current-project-title"></h2>
+            <p id="current-project-description"></p>
+        </div>
+
+        <div class="add-card-panel">
+            <h3>เพิ่มคำศัพท์ใหม่</h3>
+            <form id="flashcard-form" class="flashcard-form">
+                <div class="form-field">
+                    <label for="word-input">คำศัพท์ภาษาอังกฤษ <span>*</span></label>
+                    <input id="word-input" type="text" maxlength="120" placeholder="เช่น achieve" required>
+                </div>
+                <div class="form-field">
+                    <label for="translation-input">คำแปล / ความหมาย <small>(ไม่บังคับ)</small></label>
+                    <textarea id="translation-input" rows="2" maxlength="500" placeholder="เช่น บรรลุ, ทำสำเร็จ"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="primary-button" id="save-card-button">บันทึกคำศัพท์</button>
+                    <button type="button" class="secondary-button" id="cancel-edit-button" hidden>ยกเลิกแก้ไข</button>
+                </div>
+                <p id="flashcard-message" class="inline-message" role="status"></p>
+            </form>
+        </div>
+
+        <div class="vocabulary-heading">
+            <h3>คำศัพท์ในโปรเจกต์นี้</h3>
+            <span id="vocabulary-count">0 คำ</span>
+        </div>
+        <div id="flashcards-list" class="flashcards-list"></div>
+        <div id="flashcards-empty" class="empty-state compact-empty">
+            <h3>ยังไม่มีคำศัพท์</h3>
+            <p>เพิ่มคำศัพท์คำแรกจากแบบฟอร์มด้านบน</p>
+        </div>
+    </section>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
