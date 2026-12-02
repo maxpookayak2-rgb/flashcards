@@ -8,7 +8,29 @@
 </head>
 <body>
 
-<div class="container">
+<section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-logo">✦</div>
+        <p class="auth-eyebrow">MAXANDCHEESE VOCABULARY</p>
+        <h1 id="auth-title">ยินดีต้อนรับ</h1>
+        <p class="auth-description" id="auth-description">เข้าสู่ระบบเพื่อเริ่มฝึกคำศัพท์ของคุณ</p>
+        <form id="auth-form">
+            <label for="auth-email">อีเมล</label>
+            <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="auth-password">รหัสผ่าน</label>
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" required>
+            <button id="auth-submit" class="auth-submit" type="submit">เข้าสู่ระบบ</button>
+        </form>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <p class="auth-switch" id="auth-switch">ยังไม่มีบัญชีใช่ไหม? <button type="button" id="auth-switch-button">สมัครสมาชิก</button></p>
+    </div>
+</section>
+
+<div class="container" id="app-container" style="display:none;">
+    <div class="account-bar">
+        <span>เข้าสู่ระบบแล้ว: <strong id="user-email"></strong></span>
+        <button type="button" id="logout-button" class="logout-button">ออกจากระบบ</button>
+    </div>
     <h1>Maxandcheese Flashcard Website (AWL)</h1>
     <div class="subtitle" id="subtitle">เลือกหมวดหมู่คำศัพท์ที่ต้องการจำ</div>
 
@@ -79,6 +101,7 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 </body>
 </html>
