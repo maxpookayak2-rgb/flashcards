@@ -381,3 +381,20 @@ body { justify-content: center; }
     .auth-card { padding: 30px 22px 24px; }
     .account-bar { align-items: flex-start; }
 }
+
+
+/* New personal flashcard workspace */
+.dashboard-header { width:100%; text-align:center; margin: 10px 0 26px; }
+.dashboard-header h1 { margin: 4px 0 8px; color: var(--text); }
+.dashboard-eyebrow { margin:0; color:var(--primary); font-size:.75rem; font-weight:800; letter-spacing:.14em; }
+.empty-projects {
+    width:100%; box-sizing:border-box; padding:42px 24px; text-align:center;
+    background:#fff; border:1px dashed #cbd5e1; border-radius:20px;
+}
+.empty-projects-icon {
+    width:58px; height:58px; display:grid; place-items:center; margin:0 auto 16px;
+    border-radius:18px; background:#eef2ff; color:var(--primary); font-size:1.8rem;
+}
+.empty-projects h2 { margin:0 0 10px; font-size:1.25rem; }
+.empty-projects p { margin:7px 0; color:var(--text-light); line-height:1.6; }
+.empty-projects .setup-note { margin-top:18px; font-size:.85rem; }
