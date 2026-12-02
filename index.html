@@ -158,6 +158,33 @@
             </form>
         </div>
 
+        <section class="image-scan-panel" aria-labelledby="image-scan-title">
+            <div class="image-scan-heading">
+                <div class="scan-icon">▧</div>
+                <div>
+                    <h3 id="image-scan-title">เพิ่มคำศัพท์จากรูปภาพ</h3>
+                    <p>อัปโหลดรูปที่เขียนคำศัพท์ไว้ ระบบจะอ่านข้อความภาษาอังกฤษให้</p>
+                </div>
+            </div>
+            <label class="image-upload-dropzone" for="vocabulary-image-input">
+                <span class="upload-symbol">＋</span>
+                <strong>เลือกรูปภาพจากอุปกรณ์</strong>
+                <span>รองรับ JPG, PNG และภาพถ่ายจาก iPad หรือกระดาษ</span>
+                <input id="vocabulary-image-input" type="file" accept="image/*">
+            </label>
+            <img id="scan-image-preview" class="scan-image-preview" alt="ตัวอย่างรูปภาพที่เลือก" hidden>
+            <div class="scan-controls">
+                <button type="button" class="secondary-button" id="scan-image-button" disabled>✦ สแกนคำศัพท์จากรูป</button>
+                <span id="scan-status" class="scan-status" role="status" aria-live="polite"></span>
+            </div>
+            <div id="scan-review-area" class="scan-review-area" hidden>
+                <label for="scanned-words-input">ตรวจสอบและแก้ไขข้อความที่สแกนได้ <small>หนึ่งคำหรือหนึ่งบรรทัดต่อรายการ</small></label>
+                <textarea id="scanned-words-input" rows="7" placeholder="คำศัพท์ที่ตรวจพบจะแสดงตรงนี้..."></textarea>
+                <p class="scan-review-note">กรุณาตรวจคำที่ระบบอ่านให้ถูกต้องก่อนบันทึก โดยเฉพาะลายมือที่เขียนติดกันหรือไม่ชัดเจน</p>
+                <button type="button" class="primary-button" id="save-scanned-words-button">บันทึกคำศัพท์ทั้งหมด</button>
+            </div>
+        </section>
+
         <div class="vocabulary-heading">
             <h3>คำศัพท์ในโปรเจกต์นี้</h3>
             <span id="vocabulary-count">0 คำ</span>
@@ -198,6 +225,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
