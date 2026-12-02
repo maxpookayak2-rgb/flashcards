@@ -1,35 +1,53 @@
-// ---------------- Supabase Authentication ----------------
+// ---------------- Supabase ----------------
 const SUPABASE_URL = 'https://kcoxoyxsmhttdcskvgmx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_f1ZJexdYYq7Bibi-X5D1MQ_hmCnCicm';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 let authMode = 'login';
+let currentUser = null;
+let currentProject = null;
+let editingCardId = null;
+let projects = [];
 
 document.addEventListener('DOMContentLoaded', () => {
-  const authForm = document.getElementById('auth-form');
-  const switchButton = document.getElementById('auth-switch-button');
-  const logoutButton = document.getElementById('logout-button');
-
-  authForm.addEventListener('submit', handleAuthSubmit);
-  switchButton.addEventListener('click', toggleAuthMode);
-  logoutButton.addEventListener('click', handleLogout);
+  document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+  document.getElementById('auth-switch-button').addEventListener('click', toggleAuthMode);
+  document.getElementById('logout-button').addEventListener('click', handleLogout);
+  document.getElementById('create-project-button').addEventListener('click', createProject);
+  document.getElementById('back-to-projects').addEventListener('click', showProjectsView);
+  document.getElementById('flashcard-form').addEventListener('submit', saveFlashcard);
+  document.getElementById('cancel-edit-button').addEventListener('click', resetFlashcardForm);
+  document.getElementById('delete-project-button').addEventListener('click', deleteCurrentProject);
 
   supabaseClient.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) showAuthenticatedApp(session.user);
-    else showAuthScreen();
+    if (session?.user) {
+      currentUser = session.user;
+      showAuthenticatedApp(session.user);
+      setTimeout(loadProjects, 0);
+    } else {
+      currentUser = null;
+      currentProject = null;
+      showAuthScreen();
+    }
   });
 
   supabaseClient.auth.getSession().then(({ data, error }) => {
     if (error) {
       showAuthScreen();
-      showAuthMessage('ไม่สามารถตรวจสอบสถานะการเข้าสู่ระบบได้ กรุณาลองใหม่', 'error');
+      showAuthMessage('ไม่สามารถตรวจสอบสถานะ Login ได้ กรุณาลองใหม่', 'error');
       return;
     }
-    if (data.session?.user) showAuthenticatedApp(data.session.user);
-    else showAuthScreen();
+    if (data.session?.user) {
+      currentUser = data.session.user;
+      showAuthenticatedApp(data.session.user);
+      loadProjects();
+    } else {
+      showAuthScreen();
+    }
   });
 });
 
+// ---------------- Authentication ----------------
 function showAuthenticatedApp(user) {
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('app-container').style.display = 'flex';
@@ -50,9 +68,7 @@ function toggleAuthMode() {
     : 'เข้าสู่ระบบเพื่อเปิดโปรเจกต์แฟลชการ์ดของคุณ';
   document.getElementById('auth-submit').textContent = isSignup ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
   document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
-  document.getElementById('auth-switch').firstChild.textContent = isSignup
-    ? 'มีบัญชีอยู่แล้วใช่ไหม? '
-    : 'ยังไม่มีบัญชีใช่ไหม? ';
+  document.getElementById('auth-switch').firstChild.textContent = isSignup ? 'มีบัญชีอยู่แล้วใช่ไหม? ' : 'ยังไม่มีบัญชีใช่ไหม? ';
   document.getElementById('auth-switch-button').textContent = isSignup ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
   showAuthMessage('');
 }
@@ -61,21 +77,19 @@ async function handleAuthSubmit(event) {
   event.preventDefault();
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
-  const submitButton = document.getElementById('auth-submit');
-
-  submitButton.disabled = true;
-  submitButton.textContent = authMode === 'signup' ? 'กำลังสมัครสมาชิก...' : 'กำลังเข้าสู่ระบบ...';
+  const button = document.getElementById('auth-submit');
+  button.disabled = true;
+  button.textContent = authMode === 'signup' ? 'กำลังสมัครสมาชิก...' : 'กำลังเข้าสู่ระบบ...';
   showAuthMessage('');
 
   try {
     if (authMode === 'signup') {
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
-
-      if (data.session?.user) {
-        showAuthMessage('สมัครสมาชิกสำเร็จ กำลังเข้าสู่ระบบ...', 'success');
+      if (!data.session?.user) {
+        showAuthMessage('สมัครสมาชิกแล้ว แต่ยังไม่มีเซสชัน กรุณาตรวจสอบว่าได้ปิด Confirm email ใน Supabase แล้ว', 'error');
       } else {
-        showAuthMessage('สมัครสมาชิกแล้ว แต่ยังไม่มีเซสชัน กรุณาตรวจสอบการตั้งค่า Confirm email ใน Supabase', 'error');
+        showAuthMessage('สมัครสมาชิกสำเร็จ', 'success');
       }
     } else {
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -85,8 +99,8 @@ async function handleAuthSubmit(event) {
   } catch (error) {
     showAuthMessage(getFriendlyAuthError(error), 'error');
   } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = authMode === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+    button.disabled = false;
+    button.textContent = authMode === 'signup' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
   }
 }
 
@@ -96,18 +110,292 @@ async function handleLogout() {
 }
 
 function showAuthMessage(message, type = '') {
-  const messageElement = document.getElementById('auth-message');
-  if (!messageElement) return;
-  messageElement.textContent = message;
-  messageElement.className = 'auth-message' + (type ? ' ' + type : '');
+  const element = document.getElementById('auth-message');
+  element.textContent = message;
+  element.className = 'auth-message' + (type ? ' ' + type : '');
 }
 
 function getFriendlyAuthError(error) {
   const message = (error?.message || '').toLowerCase();
   if (message.includes('invalid login credentials')) return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
-  if (message.includes('email not confirmed')) return 'บัญชีนี้ยังต้องยืนยันอีเมล กรุณาตรวจสอบการตั้งค่าใน Supabase';
+  if (message.includes('email not confirmed')) return 'บัญชีนี้ยังต้องยืนยันอีเมล กรุณาตรวจสอบ Confirm email ใน Supabase';
   if (message.includes('user already registered')) return 'อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบ';
   if (message.includes('password')) return 'รหัสผ่านไม่ผ่านเงื่อนไข กรุณาตรวจสอบอีกครั้ง';
   if (message.includes('rate limit')) return 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่';
   return error?.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
+}
+
+// ---------------- Projects ----------------
+async function loadProjects() {
+  if (!currentUser) return;
+  setMessage('projects-message', 'กำลังโหลดโปรเจกต์...');
+  const { data, error } = await supabaseClient
+    .from('flashcard_projects')
+    .select('id, title, description, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    renderProjects([]);
+    setMessage('projects-message', 'โหลดโปรเจกต์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    return;
+  }
+
+  projects = data || [];
+  setMessage('projects-message', '');
+  renderProjects(projects);
+}
+
+function renderProjects(items) {
+  const list = document.getElementById('projects-list');
+  const empty = document.getElementById('projects-empty');
+  list.replaceChildren();
+  empty.hidden = items.length > 0;
+
+  items.forEach(project => {
+    const card = document.createElement('article');
+    card.className = 'project-card';
+
+    const icon = document.createElement('div');
+    icon.className = 'project-card-icon';
+    icon.textContent = '▤';
+
+    const title = document.createElement('h3');
+    title.textContent = project.title;
+
+    const description = document.createElement('p');
+    description.textContent = project.description || 'ยังไม่มีคำอธิบาย';
+
+    const openButton = document.createElement('button');
+    openButton.type = 'button';
+    openButton.className = 'project-open-button';
+    openButton.textContent = 'เปิดโปรเจกต์ →';
+    openButton.addEventListener('click', () => openProject(project));
+
+    card.append(icon, title, description, openButton);
+    list.appendChild(card);
+  });
+}
+
+async function createProject() {
+  if (!currentUser) return;
+  const title = prompt('ตั้งชื่อโปรเจกต์ของคุณ');
+  if (title === null) return;
+  const cleanTitle = title.trim();
+  if (!cleanTitle) {
+    setMessage('projects-message', 'กรุณากรอกชื่อโปรเจกต์', 'error');
+    return;
+  }
+  if (cleanTitle.length > 80) {
+    setMessage('projects-message', 'ชื่อโปรเจกต์ต้องไม่เกิน 80 ตัวอักษร', 'error');
+    return;
+  }
+  const descriptionInput = prompt('คำอธิบายโปรเจกต์ (ไม่บังคับ)') ;
+  const description = descriptionInput === null ? '' : descriptionInput.trim();
+
+  const { error } = await supabaseClient.from('flashcard_projects').insert({
+    user_id: currentUser.id,
+    title: cleanTitle,
+    description: description.slice(0, 250)
+  });
+
+  if (error) {
+    setMessage('projects-message', 'สร้างโปรเจกต์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    return;
+  }
+  setMessage('projects-message', 'สร้างโปรเจกต์เรียบร้อยแล้ว', 'success');
+  await loadProjects();
+}
+
+async function openProject(project) {
+  currentProject = project;
+  editingCardId = null;
+  document.getElementById('projects-view').hidden = true;
+  document.getElementById('project-detail-view').hidden = false;
+  document.getElementById('current-project-title').textContent = project.title;
+  document.getElementById('current-project-description').textContent = project.description || 'พื้นที่เก็บคำศัพท์ของคุณ';
+  resetFlashcardForm();
+  await loadFlashcards();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showProjectsView() {
+  currentProject = null;
+  resetFlashcardForm();
+  document.getElementById('project-detail-view').hidden = true;
+  document.getElementById('projects-view').hidden = false;
+  loadProjects();
+}
+
+async function deleteCurrentProject() {
+  if (!currentProject) return;
+  const confirmed = confirm('ต้องการลบโปรเจกต์ "' + currentProject.title + '" และคำศัพท์ทั้งหมดในโปรเจกต์นี้หรือไม่? การลบไม่สามารถย้อนกลับได้');
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from('flashcard_projects')
+    .delete()
+    .eq('id', currentProject.id);
+
+  if (error) {
+    alert('ลบโปรเจกต์ไม่สำเร็จ: ' + explainDatabaseError(error));
+    return;
+  }
+  currentProject = null;
+  document.getElementById('project-detail-view').hidden = true;
+  document.getElementById('projects-view').hidden = false;
+  await loadProjects();
+}
+
+// ---------------- Flashcards ----------------
+async function loadFlashcards() {
+  if (!currentProject) return;
+  setMessage('flashcard-message', 'กำลังโหลดคำศัพท์...');
+  const { data, error } = await supabaseClient
+    .from('flashcards')
+    .select('id, word, translation, created_at')
+    .eq('project_id', currentProject.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    renderFlashcards([]);
+    setMessage('flashcard-message', 'โหลดคำศัพท์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    return;
+  }
+
+  renderFlashcards(data || []);
+  setMessage('flashcard-message', '');
+}
+
+function renderFlashcards(cards) {
+  const list = document.getElementById('flashcards-list');
+  const empty = document.getElementById('flashcards-empty');
+  list.replaceChildren();
+  empty.hidden = cards.length > 0;
+  document.getElementById('vocabulary-count').textContent = cards.length + ' คำ';
+
+  cards.forEach(cardData => {
+    const card = document.createElement('article');
+    card.className = 'vocabulary-card';
+
+    const content = document.createElement('div');
+    content.className = 'vocabulary-content';
+    const word = document.createElement('h4');
+    word.textContent = cardData.word;
+    const translation = document.createElement('p');
+    translation.textContent = cardData.translation || 'ยังไม่ได้ใส่คำแปล';
+    content.append(word, translation);
+
+    const actions = document.createElement('div');
+    actions.className = 'vocabulary-actions';
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'small-action-button';
+    editButton.textContent = 'แก้ไข';
+    editButton.addEventListener('click', () => startEditCard(cardData));
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'small-action-button delete-action';
+    deleteButton.textContent = 'ลบ';
+    deleteButton.addEventListener('click', () => deleteFlashcard(cardData));
+    actions.append(editButton, deleteButton);
+
+    card.append(content, actions);
+    list.appendChild(card);
+  });
+}
+
+async function saveFlashcard(event) {
+  event.preventDefault();
+  if (!currentProject || !currentUser) return;
+
+  const word = document.getElementById('word-input').value.trim();
+  const translation = document.getElementById('translation-input').value.trim();
+  if (!word) {
+    setMessage('flashcard-message', 'กรุณากรอกคำศัพท์ภาษาอังกฤษ', 'error');
+    return;
+  }
+
+  const button = document.getElementById('save-card-button');
+  button.disabled = true;
+  button.textContent = editingCardId ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...';
+
+  try {
+    let result;
+    if (editingCardId) {
+      result = await supabaseClient.from('flashcards')
+        .update({ word, translation })
+        .eq('id', editingCardId)
+        .eq('project_id', currentProject.id);
+    } else {
+      result = await supabaseClient.from('flashcards').insert({
+        user_id: currentUser.id,
+        project_id: currentProject.id,
+        word,
+        translation
+      });
+    }
+    if (result.error) throw result.error;
+
+    resetFlashcardForm();
+    setMessage('flashcard-message', editingCardId ? 'แก้ไขคำศัพท์แล้ว' : 'บันทึกคำศัพท์แล้ว', 'success');
+    await loadFlashcards();
+  } catch (error) {
+    setMessage('flashcard-message', 'บันทึกไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = editingCardId ? 'บันทึกการแก้ไข' : 'บันทึกคำศัพท์';
+  }
+}
+
+function startEditCard(cardData) {
+  editingCardId = cardData.id;
+  document.getElementById('word-input').value = cardData.word;
+  document.getElementById('translation-input').value = cardData.translation || '';
+  document.getElementById('save-card-button').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('cancel-edit-button').hidden = false;
+  document.getElementById('word-input').focus();
+  document.querySelector('.add-card-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetFlashcardForm() {
+  editingCardId = null;
+  const form = document.getElementById('flashcard-form');
+  if (!form) return;
+  form.reset();
+  document.getElementById('save-card-button').textContent = 'บันทึกคำศัพท์';
+  document.getElementById('cancel-edit-button').hidden = true;
+}
+
+async function deleteFlashcard(cardData) {
+  if (!confirm('ต้องการลบคำศัพท์ "' + cardData.word + '" หรือไม่?')) return;
+  const { error } = await supabaseClient.from('flashcards')
+    .delete()
+    .eq('id', cardData.id)
+    .eq('project_id', currentProject.id);
+  if (error) {
+    setMessage('flashcard-message', 'ลบคำศัพท์ไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
+    return;
+  }
+  if (editingCardId === cardData.id) resetFlashcardForm();
+  await loadFlashcards();
+  setMessage('flashcard-message', 'ลบคำศัพท์แล้ว', 'success');
+}
+
+// ---------------- Helpers ----------------
+function setMessage(id, message, type = '') {
+  const element = document.getElementById(id);
+  if (!element) return;
+  element.textContent = message;
+  element.className = 'inline-message' + (type ? ' ' + type : '');
+}
+
+function explainDatabaseError(error) {
+  const message = error?.message || '';
+  if (message.includes('does not exist') || message.includes('schema cache')) {
+    return 'ยังไม่ได้สร้างตารางฐานข้อมูล กรุณารัน SQL ที่ให้ไว้ในขั้นตอนตั้งค่า Supabase';
+  }
+  if (message.toLowerCase().includes('row-level security')) {
+    return 'ระบบความปลอดภัยของฐานข้อมูลปฏิเสธรายการนี้ กรุณาตรวจสอบ SQL และ RLS policies';
+  }
+  return message || 'เกิดข้อผิดพลาด กรุณาลองใหม่';
 }
