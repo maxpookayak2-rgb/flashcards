@@ -82,8 +82,9 @@ function showAuthenticatedApp(user) {
 function showAuthScreen() {
   document.getElementById('app-container').style.display = 'none';
   document.getElementById('public-landing').hidden = false;
-  document.getElementById('auth-screen').hidden = true;
-  document.body.classList.remove('auth-open');
+  // Show the login modal automatically for signed-out visitors.
+  // They can close it to view the public landing page.
+  openAuthScreen('login');
 }
 
 function openAuthScreen(mode = 'login') {
