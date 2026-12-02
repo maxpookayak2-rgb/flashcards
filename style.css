@@ -743,3 +743,31 @@ body.auth-open { overflow:hidden; }
     min-height:clamp(250px, 38vh, 330px);
   }
 }
+
+
+/* Keep the flashcard itself centered in the viewport while studying */
+#project-detail-view.study-mode .detail-topbar,
+#project-detail-view.study-mode .project-title-block {
+  display:none !important;
+}
+#project-detail-view.study-mode #study-panel:not([hidden]) {
+  min-height:calc(100vh - 95px);
+  min-height:calc(100svh - 95px);
+  max-width:680px;
+  justify-content:center;
+  padding:12px 0 24px;
+  margin:0 auto;
+}
+#project-detail-view.study-mode .study-topbar { margin-bottom:14px; }
+#project-detail-view.study-mode .study-card {
+  min-height:clamp(280px, 43vh, 390px);
+}
+@media(max-width:650px) {
+  #project-detail-view.study-mode #study-panel:not([hidden]) {
+    min-height:calc(100svh - 80px);
+    padding:10px 0 18px;
+  }
+  #project-detail-view.study-mode .study-card {
+    min-height:clamp(250px, 39vh, 330px);
+  }
+}
