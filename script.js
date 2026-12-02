@@ -528,25 +528,21 @@ async function scanVocabularyImage() {
   review.hidden = true;
   try {
     if (!window.Tesseract) throw new Error('โหลดระบบอ่านข้อความไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองใหม่');
-    setScanStatus('กำลังเตรียมระบบอ่านข้อความ...');
-    const result = await Tesseract.recognize(selectedVocabularyImage, 'eng', {
+    setScanStatus('กำลังเตรียมระบบอ่านภาษาอังกฤษและภาษาไทย...');
+    const result = await Tesseract.recognize(selectedVocabularyImage, 'eng+tha', {
       logger: info => {
         if (info.status === 'recognizing text') {
-          setScanStatus('กำลังอ่านข้อความจากรูปภาพ ' + Math.round((info.progress || 0) * 100) + '%');
+          setScanStatus('กำลังอ่านภาษาอังกฤษและภาษาไทย ' + Math.round((info.progress || 0) * 100) + '%');
         } else if (info.status) {
           setScanStatus('กำลัง' + info.status + '...');
         }
       }
     });
-    const extracted = (result.data.text || '')
-      .split(/\r?\n/)
-      .map(line => line.replace(/^\s*[-*•\d.)]+\s*/, '').trim())
-      .filter(line => line.length > 0)
-      .join('\n');
-    if (!extracted) throw new Error('ไม่พบข้อความในรูป ลองใช้รูปที่ชัดขึ้นและมีแสงเพียงพอ');
-    document.getElementById('scanned-words-input').value = extracted;
+    const parsed = extractEnglishVocabulary(result.data.text || '');
+    if (!parsed.words.length) throw new Error('ไม่พบคำศัพท์ภาษาอังกฤษในรูป ลองใช้รูปที่ชัดขึ้น');
+    document.getElementById('scanned-words-input').value = parsed.words.join('\n');
     review.hidden = false;
-    setScanStatus('สแกนเสร็จแล้ว กรุณาตรวจสอบข้อความก่อนบันทึก');
+    setScanStatus('พบคำศัพท์ภาษาอังกฤษ ' + parsed.words.length + ' คำ · ข้ามข้อความภาษาไทย ตัวเลข และสัญลักษณ์แล้ว กรุณาตรวจสอบก่อนบันทึก');
     review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     setScanStatus(error.message || 'สแกนรูปภาพไม่สำเร็จ', true);
@@ -554,17 +550,12 @@ async function scanVocabularyImage() {
     button.disabled = !selectedVocabularyImage;
   }
 }
-
 async function saveScannedVocabulary() {
   if (!currentProject || !currentUser) return;
   const input = document.getElementById('scanned-words-input');
-  const words = [...new Set(input.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
+  const words = extractEnglishVocabulary(input.value).words;
   if (!words.length) {
-    setScanStatus('ไม่พบคำศัพท์ กรุณาตรวจสอบข้อความที่สแกน', true);
-    return;
-  }
-  if (words.some(word => word.length > 120)) {
-    setScanStatus('มีบางบรรทัดยาวเกิน 120 ตัวอักษร กรุณาแยกให้เป็นคำศัพท์สั้น ๆ', true);
+    setScanStatus('ไม่พบคำศัพท์ภาษาอังกฤษ กรุณาใส่คำศัพท์ภาษาอังกฤษอย่างน้อย 1 คำ', true);
     return;
   }
   const button = document.getElementById('save-scanned-words-button');
@@ -593,23 +584,37 @@ async function saveScannedVocabulary() {
     if (failed.length) {
       setScanStatus('บันทึกสำเร็จ ' + saved + ' คำ แต่ไม่สำเร็จ ' + failed.length + ' คำ: ' + failed.join(', '), true);
     } else {
-      setScanStatus('บันทึกคำศัพท์และคำแปลสำเร็จทั้งหมด ' + saved + ' คำ');
+      setScanStatus('บันทึกคำศัพท์สำเร็จ ' + saved + ' คำ · ระบบข้ามภาษาไทย ตัวเลข และสัญลักษณ์แล้ว');
       input.value = '';
       document.getElementById('scan-review-area').hidden = true;
       document.getElementById('vocabulary-image-input').value = '';
       selectedVocabularyImage = null;
       document.getElementById('scan-image-preview').hidden = true;
-      button.disabled = false;
     }
   } finally {
     button.disabled = false;
   }
 }
-
 function setScanStatus(message, isError = false) {
   const status = document.getElementById('scan-status');
   status.textContent = message;
   status.classList.toggle('error', isError);
+}
+
+// Extract separate English vocabulary tokens only; ignore Thai text, numbers and symbols.
+function extractEnglishVocabulary(rawText) {
+  const matches = String(rawText || '').match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g) || [];
+  const words = [];
+  const seen = new Set();
+  for (const match of matches) {
+    const word = match.replace(/[’]/g, "'").replace(/^'+|'+$/g, '');
+    if (word.length < 2 || !/^[A-Za-z]+(?:'[A-Za-z]+)*$/.test(word)) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    words.push(word);
+  }
+  return { words };
 }
 
 // ---------------- GoodNotes PDF vocabulary import ----------------
@@ -664,10 +669,11 @@ async function scanVocabularyPdf() {
     if (pdf.numPages > 15) {
       throw new Error('ไฟล์นี้มี ' + pdf.numPages + ' หน้า ระบบรองรับครั้งละไม่เกิน 15 หน้า กรุณาแบ่งไฟล์ก่อน');
     }
-    const worker = await Tesseract.createWorker('eng', 1, {
+    setPdfScanStatus('กำลังเตรียมระบบอ่านภาษาอังกฤษและภาษาไทย...');
+    const worker = await Tesseract.createWorker('eng+tha', 1, {
       logger: info => {
         if (info.status === 'recognizing text') {
-          setPdfScanStatus('กำลังอ่านข้อความจาก PDF ' + Math.round((info.progress || 0) * 100) + '%');
+          setPdfScanStatus('กำลังอ่านภาษาอังกฤษและภาษาไทย ' + Math.round((info.progress || 0) * 100) + '%');
         }
       }
     });
@@ -676,15 +682,14 @@ async function scanVocabularyPdf() {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         setPdfScanStatus('กำลังอ่านหน้า ' + pageNumber + ' / ' + pdf.numPages + '...');
         const page = await pdf.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 2 });
+        const viewport = page.getViewport({ scale: 2.5 });
         const canvas = document.createElement('canvas');
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         const context = canvas.getContext('2d', { willReadFrequently: true });
         await page.render({ canvasContext: context, viewport }).promise;
         const result = await worker.recognize(canvas);
-        const pageText = result.data.text || '';
-        if (pageText.trim()) allText.push(pageText);
+        if (result.data.text?.trim()) allText.push(result.data.text);
         canvas.width = 0;
         canvas.height = 0;
         page.cleanup();
@@ -692,15 +697,11 @@ async function scanVocabularyPdf() {
     } finally {
       await worker.terminate();
     }
-    const extracted = allText.join('\n')
-      .split(/\r?\n/)
-      .map(line => line.replace(/^\s*[-*•\d.)]+\s*/, '').trim())
-      .filter(line => line.length > 0)
-      .join('\n');
-    if (!extracted) throw new Error('ไม่พบข้อความใน PDF ลองใช้ไฟล์ที่คมชัดขึ้น');
-    document.getElementById('scanned-words-input').value = extracted;
+    const parsed = extractEnglishVocabulary(allText.join('\n'));
+    if (!parsed.words.length) throw new Error('ไม่พบคำศัพท์ภาษาอังกฤษใน PDF ลองใช้ไฟล์ที่คมชัดขึ้น');
+    document.getElementById('scanned-words-input').value = parsed.words.join('\n');
     review.hidden = false;
-    setPdfScanStatus('อ่าน PDF ครบ ' + pdf.numPages + ' หน้าแล้ว กรุณาตรวจสอบและลบข้อความที่ไม่ใช่คำศัพท์ก่อนบันทึก');
+    setPdfScanStatus('อ่านครบ ' + pdf.numPages + ' หน้า · พบคำศัพท์ภาษาอังกฤษ ' + parsed.words.length + ' คำ · ข้ามข้อความภาษาไทย ตัวเลข และสัญลักษณ์แล้ว กรุณาตรวจสอบก่อนบันทึก');
     review.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
     setPdfScanStatus(error.message || 'อ่านไฟล์ PDF ไม่สำเร็จ', true);
@@ -708,7 +709,6 @@ async function scanVocabularyPdf() {
     button.disabled = !selectedVocabularyPdf;
   }
 }
-
 function setPdfScanStatus(message, isError = false) {
   const status = document.getElementById('pdf-scan-status');
   status.textContent = message;
