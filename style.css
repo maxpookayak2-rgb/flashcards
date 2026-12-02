@@ -702,3 +702,11 @@ body.auth-open { overflow:hidden; }
   .study-status { flex-basis:auto; }
   #project-vocabulary-area { gap:20px; }
 }
+
+
+/* PDF / GoodNotes import panel */
+.pdf-scan-panel { margin-top:22px; }
+.pdf-scan-panel .scan-icon { font-size:.78rem; font-weight:800; letter-spacing:-.04em; }
+.pdf-file-info { margin-top:12px; padding:10px 13px; border-radius:9px; background:#f1f5ff; color:#4f46e5; font-size:.84rem; overflow-wrap:anywhere; }
+.pdf-scan-panel .image-upload-dropzone { border-color:#d4d1f7; }
+.pdf-scan-panel .image-upload-dropzone:hover { border-color:#7773df; }
