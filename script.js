@@ -315,9 +315,10 @@ async function saveFlashcard(event) {
     return;
   }
 
+  const wasEditing = Boolean(editingCardId);
   const button = document.getElementById('save-card-button');
   button.disabled = true;
-  button.textContent = editingCardId ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...';
+  button.textContent = wasEditing ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...';
 
   try {
     let result;
@@ -337,7 +338,7 @@ async function saveFlashcard(event) {
     if (result.error) throw result.error;
 
     resetFlashcardForm();
-    setMessage('flashcard-message', editingCardId ? 'แก้ไขคำศัพท์แล้ว' : 'บันทึกคำศัพท์แล้ว', 'success');
+    setMessage('flashcard-message', wasEditing ? 'แก้ไขคำศัพท์แล้ว' : 'บันทึกคำศัพท์แล้ว', 'success');
     await loadFlashcards();
   } catch (error) {
     setMessage('flashcard-message', 'บันทึกไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
