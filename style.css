@@ -771,3 +771,39 @@ body.auth-open { overflow:hidden; }
     min-height:clamp(250px, 39vh, 330px);
   }
 }
+
+
+/* Stable flashcard position: reserve answer-button space before flipping */
+#project-detail-view.study-mode #study-panel:not([hidden]) {
+  min-height:0;
+  height:auto;
+  justify-content:flex-start;
+  padding:18px 0 28px;
+  margin:0 auto;
+}
+#project-detail-view.study-mode #study-panel .study-card {
+  box-sizing:border-box;
+  height:clamp(320px, 43vh, 390px);
+  min-height:clamp(320px, 43vh, 390px);
+  flex:0 0 auto;
+  margin:0;
+}
+#project-detail-view.study-mode #study-panel .study-actions {
+  min-height:52px;
+  margin-top:18px;
+}
+#project-detail-view.study-mode #study-panel .study-actions[hidden] {
+  display:grid !important;
+  visibility:hidden;
+  pointer-events:none;
+}
+@media(max-width:650px) {
+  #project-detail-view.study-mode #study-panel:not([hidden]) {
+    min-height:0;
+    padding:12px 0 22px;
+  }
+  #project-detail-view.study-mode #study-panel .study-card {
+    height:clamp(270px, 39vh, 340px);
+    min-height:clamp(270px, 39vh, 340px);
+  }
+}
