@@ -710,3 +710,36 @@ body.auth-open { overflow:hidden; }
 .pdf-file-info { margin-top:12px; padding:10px 13px; border-radius:9px; background:#f1f5ff; color:#4f46e5; font-size:.84rem; overflow-wrap:anywhere; }
 .pdf-scan-panel .image-upload-dropzone { border-color:#d4d1f7; }
 .pdf-scan-panel .image-upload-dropzone:hover { border-color:#7773df; }
+
+
+/* Center the flashcard study experience in the visible screen */
+#study-panel:not([hidden]) {
+  box-sizing:border-box;
+  min-height:calc(100vh - 170px);
+  min-height:calc(100svh - 170px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:22px 0 38px;
+  margin:0 auto;
+}
+#study-panel .study-topbar,
+#study-panel .study-progress-track,
+#study-panel .study-remaining,
+#study-panel .study-card,
+#study-panel .study-actions,
+#study-panel .study-restart-button {
+  flex-shrink:0;
+}
+#study-panel .study-card {
+  min-height:clamp(280px, 42vh, 390px);
+}
+@media(max-width:650px) {
+  #study-panel:not([hidden]) {
+    min-height:calc(100svh - 125px);
+    padding:16px 0 26px;
+  }
+  #study-panel .study-card {
+    min-height:clamp(250px, 38vh, 330px);
+  }
+}
