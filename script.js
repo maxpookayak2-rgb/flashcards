@@ -405,43 +405,74 @@ async function saveFlashcard(event) {
   event.preventDefault();
   if (!currentProject || !currentUser) return;
 
-  const word = document.getElementById('word-input').value.trim();
+  const rawWords = document.getElementById('word-input').value.trim();
   const translation = document.getElementById('translation-input').value.trim();
-  if (!word) {
+  if (!rawWords) {
     setMessage('flashcard-message', 'กรุณากรอกคำศัพท์ภาษาอังกฤษ', 'error');
     return;
   }
 
+  // Extract English vocabulary tokens. Whitespace, commas, and new lines
+  // naturally separate words; apostrophes and hyphens inside words are kept.
+  const words = rawWords.match(/[A-Za-z]+(?:['’\\-][A-Za-z]+)*/g) || [];
+  if (!words.length) {
+    setMessage('flashcard-message', 'ไม่พบคำศัพท์ภาษาอังกฤษ กรุณาตรวจสอบข้อความอีกครั้ง', 'error');
+    return;
+  }
+
   const wasEditing = Boolean(editingCardId);
+  if (wasEditing && words.length > 1) {
+    setMessage('flashcard-message', 'การแก้ไขรองรับครั้งละ 1 คำ กรุณาใส่คำเดียว', 'error');
+    return;
+  }
+  if (!wasEditing && words.length > 1 && translation) {
+    setMessage('flashcard-message', 'หากเพิ่มหลายคำ กรุณาเว้นช่องคำแปลไว้ ระบบจะแปลแยกให้แต่ละคำ', 'error');
+    return;
+  }
+
   const button = document.getElementById('save-card-button');
   button.disabled = true;
-  button.textContent = wasEditing ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...';
+  button.textContent = words.length > 1 ? 'กำลังแปลและเพิ่มคำศัพท์...' : (wasEditing ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...');
 
   try {
-    let finalTranslation = translation;
-    if (!finalTranslation) {
-      setMessage('flashcard-message', 'กำลังแปลคำศัพท์เป็นภาษาไทย...');
-      finalTranslation = await translateEnglishToThai(word);
-    }
-
-    let result;
-    if (editingCardId) {
-      result = await supabaseClient.from('flashcards')
-        .update({ word, translation: finalTranslation })
+    if (wasEditing) {
+      let finalTranslation = translation;
+      if (!finalTranslation) {
+        setMessage('flashcard-message', 'กำลังแปลคำศัพท์เป็นภาษาไทย...');
+        finalTranslation = await translateEnglishToThai(words[0]);
+      }
+      const result = await supabaseClient.from('flashcards')
+        .update({ word: words[0], translation: finalTranslation })
         .eq('id', editingCardId)
         .eq('project_id', currentProject.id);
+      if (result.error) throw result.error;
     } else {
-      result = await supabaseClient.from('flashcards').insert({
-        user_id: currentUser.id,
-        project_id: currentProject.id,
-        word,
-        translation: finalTranslation
-      });
+      const cardsToInsert = [];
+      for (let index = 0; index < words.length; index++) {
+        const word = words[index];
+        let wordTranslation = translation;
+        if (words.length > 1 || !wordTranslation) {
+          setMessage('flashcard-message', words.length > 1
+            ? 'กำลังแปลคำที่ ' + (index + 1) + ' จาก ' + words.length + ': ' + word
+            : 'กำลังแปลคำศัพท์เป็นภาษาไทย...');
+          wordTranslation = await translateEnglishToThai(word);
+        }
+        cardsToInsert.push({
+          user_id: currentUser.id,
+          project_id: currentProject.id,
+          word,
+          translation: wordTranslation
+        });
+      }
+
+      const result = await supabaseClient.from('flashcards').insert(cardsToInsert);
+      if (result.error) throw result.error;
     }
-    if (result.error) throw result.error;
 
     resetFlashcardForm();
-    setMessage('flashcard-message', wasEditing ? 'แก้ไขคำศัพท์แล้ว' : 'บันทึกคำศัพท์และคำแปลแล้ว', 'success');
+    setMessage('flashcard-message', wasEditing
+      ? 'แก้ไขคำศัพท์แล้ว'
+      : 'บันทึก Flashcard ' + words.length + ' ใบเรียบร้อยแล้ว', 'success');
     await loadFlashcards();
   } catch (error) {
     setMessage('flashcard-message', 'บันทึกไม่สำเร็จ: ' + explainDatabaseError(error), 'error');
@@ -450,7 +481,6 @@ async function saveFlashcard(event) {
     button.textContent = editingCardId ? 'บันทึกการแก้ไข' : 'บันทึกคำศัพท์';
   }
 }
-
 function startEditCard(cardData) {
   editingCardId = cardData.id;
   document.getElementById('word-input').value = cardData.word;
