@@ -642,3 +642,35 @@ body.auth-open { overflow:hidden; }
  .study-actions { gap:9px; }
  .study-answer-button { padding:13px 8px; font-size:.9rem; }
 }
+
+
+/* Image-to-vocabulary OCR importer */
+.image-scan-panel { margin:22px 0; padding:22px; border:1px solid #e0e7ff; border-radius:17px; background:linear-gradient(145deg,#fafaff,#fff); }
+.image-scan-heading { display:flex; align-items:center; gap:13px; margin-bottom:18px; }
+.image-scan-heading h3 { margin:0 0 5px; color:#27325a; }
+.image-scan-heading p { margin:0; color:#64748b; font-size:.88rem; line-height:1.5; }
+.scan-icon { width:44px; height:44px; flex:0 0 auto; display:grid; place-items:center; border-radius:13px; background:#eeedff; color:#5b54df; font-size:1.4rem; }
+.image-upload-dropzone { min-height:125px; padding:18px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; border:2px dashed #c7c9ef; border-radius:14px; background:#fff; color:#475569; text-align:center; cursor:pointer; transition:.2s; }
+.image-upload-dropzone:hover { border-color:#7773df; background:#f8f7ff; }
+.image-upload-dropzone input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.image-upload-dropzone strong { color:#4f46e5; }
+.image-upload-dropzone span:last-of-type { color:#94a3b8; font-size:.8rem; }
+.upload-symbol { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:#f0efff; color:#5b54df; font-size:1.4rem; }
+.scan-image-preview { display:block; max-width:100%; max-height:280px; margin:16px auto 0; border:1px solid #e2e8f0; border-radius:12px; object-fit:contain; background:#f8fafc; }
+.scan-controls { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px; }
+.scan-controls button { flex:0 0 auto; }
+.scan-controls button:disabled { opacity:.5; cursor:not-allowed; }
+.scan-status { color:#64748b; font-size:.84rem; line-height:1.5; overflow-wrap:anywhere; }
+.scan-status.error { color:#dc2626; }
+.scan-review-area { margin-top:18px; padding-top:18px; border-top:1px solid #e8eaf5; }
+.scan-review-area label { display:block; margin-bottom:9px; color:#334155; font-weight:700; font-size:.9rem; }
+.scan-review-area label small { display:block; margin-top:4px; color:#94a3b8; font-weight:400; }
+.scan-review-area textarea { width:100%; box-sizing:border-box; padding:12px; border:1px solid #dbe1ea; border-radius:10px; background:#fff; color:#1e293b; font:inherit; line-height:1.7; resize:vertical; }
+.scan-review-area textarea:focus { outline:none; border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,.1); }
+.scan-review-note { margin:8px 0 14px; color:#8a94a6; font-size:.8rem; line-height:1.55; }
+.scan-review-area button:disabled { opacity:.6; cursor:wait; }
+@media(max-width:540px) {
+ .image-scan-panel { padding:16px; }
+ .scan-controls { align-items:stretch; flex-direction:column; }
+ .scan-controls button { width:100%; }
+}
