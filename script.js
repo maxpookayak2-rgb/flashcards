@@ -43,6 +43,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('back-to-projects').addEventListener('click', showProjectsView);
   document.getElementById('flashcard-form').addEventListener('submit', saveFlashcard);
+  // Enter saves the vocabulary; Shift+Enter inserts a new line.
+  document.getElementById('word-input').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    const form = document.getElementById('flashcard-form');
+    if (form.requestSubmit) form.requestSubmit();
+    else document.getElementById('save-card-button').click();
+  });
   document.getElementById('vocabulary-image-input').addEventListener('change', handleScanImageSelected);
   document.getElementById('scan-image-button').addEventListener('click', scanVocabularyImage);
   document.getElementById('save-scanned-words-button').addEventListener('click', saveScannedVocabulary);
