@@ -1461,3 +1461,66 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   color: var(--primary);
 }
 .project-card:hover { border-color: #B8D7EA; }
+
+
+/* Cool blue-tinted neutrals — softer and coordinated with #0072BB */
+:root {
+  --bg: #F4F8FB;
+  --card-bg: #FFFFFF;
+  --line: #E1EAF1;
+  --soft: #EDF3F7;
+  --accent-wash: #EAF4FA;
+}
+body { background: var(--bg); }
+.public-landing { background: var(--bg); }
+.landing-features { background: #FFFFFF; }
+.preview-flashcard,
+.preview-project,
+.project-card,
+.add-card-panel,
+.image-scan-panel,
+.vocabulary-card,
+.auth-card,
+.project-modal {
+  background: #FFFFFF;
+}
+.floating-card {
+  border-color: #E1EAF1;
+  background: #EAF2F8;
+}
+.card-backdrop-two { background: #E4EEF5; }
+.study-launch-panel {
+  border-color: #DCEAF3;
+  background: #EDF5FA;
+}
+.study-card.is-flipped {
+  border-color: #C9DFEE;
+  background: #EDF5FA;
+}
+.form-field input,
+.form-field textarea,
+.scan-review-area textarea,
+.modal-field input,
+.modal-field textarea,
+.auth-card input,
+.image-upload-dropzone {
+  border-color: #DCE6ED;
+  background: #F7FAFC;
+}
+.form-field input:focus,
+.form-field textarea:focus,
+.scan-review-area textarea:focus,
+.modal-field input:focus,
+.modal-field textarea:focus,
+.auth-card input:focus {
+  border-color: var(--primary);
+  background: #FFFFFF;
+}
+.image-upload-dropzone:hover { background: #EEF6FB; }
+.pdf-file-info { background: #EAF4FA; }
+.auth-screen { background: rgba(224, 236, 245, .58); }
+.auth-close-button,
+.modal-close-button { background: #EDF3F7; }
+.auth-close-button:hover,
+.modal-close-button:hover { background: #E1EBF2; }
+.empty-state { border-color: #D8E4EC; background: rgba(255,255,255,.72); }
