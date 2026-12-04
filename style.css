@@ -1383,3 +1383,81 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Brand accent update: Ocean blue #0072BB */
+:root {
+  --primary: #0072BB;
+  --primary-hover: #005B96;
+  --accent-wash: #E8F2F9;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline-color: rgba(0,114,187,.24);
+}
+.hero-copy h1 span,
+.dashboard-eyebrow,
+.feature-icon,
+.project-card-icon,
+.empty-state-icon,
+.project-open-button,
+.text-button,
+.auth-eyebrow,
+.modal-eyebrow,
+.auth-switch button,
+.study-card-label,
+.scan-icon,
+.upload-symbol,
+.pdf-file-info,
+.floating-chip {
+  color: var(--primary);
+}
+.preview-divider { background: var(--primary); }
+.nav-signup-button,
+.primary-button,
+.auth-submit {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.nav-signup-button:hover,
+.primary-button:hover,
+.auth-submit:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+.feature-icon,
+.project-card-icon,
+.empty-state-icon,
+.scan-icon,
+.upload-symbol,
+.auth-logo,
+.modal-icon {
+  border-color: #D1E5F2;
+  background: var(--accent-wash);
+}
+.form-field input:focus,
+.form-field textarea:focus,
+.scan-review-area textarea:focus,
+.modal-field input:focus,
+.modal-field textarea:focus,
+.auth-card input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0,114,187,.10);
+}
+.image-upload-dropzone:hover {
+  border-color: var(--primary);
+  background: #F1F7FB;
+}
+.study-launch-panel {
+  border-color: #D1E5F2;
+  background: #F1F7FB;
+}
+.study-card.is-flipped {
+  border-color: #B8D7EA;
+  background: #F1F7FB;
+}
+.small-action-button:hover {
+  border-color: #B8D7EA;
+  background: var(--accent-wash);
+  color: var(--primary);
+}
+.project-card:hover { border-color: #B8D7EA; }
